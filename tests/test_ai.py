@@ -132,6 +132,27 @@ with ctx.as_user(u1.id):
 with ctx.as_user(u2.id):
     check("another user sees none of it", usage.summary({})["calls_total"] == 0)
 
+# ---- candidate test override tests new provider/model without modifying saved settings, and caps Ollama test budget
+ai.save("openrouter", "google/gemini-2.5-flash", "", "or-saved-key-1234")
+test_reqs = []
+def test_probe_post(url, json=None, headers=None, timeout=None, **_k):  # noqa: A002
+    test_reqs.append((url, json, headers or {}, timeout))
+    if "reasoning_effort" in json:
+        return Reply(400, {"error": {"message": "reasoning_effort is not supported"}})
+    return Reply(200, {"choices": [{"message": {"content": '{"items": ["ok"]}'}}],
+                       "usage": {"prompt_tokens": 12, "completion_tokens": 4}})
+ai.httpx.post = test_probe_post
+cand = ai.resolve({"provider": "ollama", "models": "qwen3.5:4b", "base_url": "http://127.0.0.1:11434/v1", "key": ""})
+tres = ai.test(cand)
+ai.httpx.post = fake_post
+check("candidate ai.test tests the unsaved Ollama model cleanly", tres["ok"] and tres["model"] == "qwen3.5:4b" and tres["provider"] == "ollama", str(tres))
+check("candidate ai.test does not overwrite saved openrouter config", ai.provider() == "openrouter" and ai.models() == ["google/gemini-2.5-flash"])
+check("ollama test sets reasoning_effort=none initially, drops on 400, and caps max_tokens=128",
+      len(test_reqs) == 2 and test_reqs[0][1].get("reasoning_effort") == "none" and "reasoning_effort" not in test_reqs[1][1] and test_reqs[0][1].get("max_tokens") == 128,
+      str(test_reqs))
+check("ai.explain with candidate settings identifies candidate provider",
+      "Ollama" in ai.explain(ai.httpx.ConnectError("connection refused"), settings=cand))
+
 print("ALL PASSED" if not fails else f"{len(fails)} failed")
 import shutil  # noqa: E402
 db.engine.dispose()

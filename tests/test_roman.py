@@ -57,9 +57,9 @@ check("an answer of the wrong length keeps the words, in Roman letters", text(br
 c = brain._tidy({"hook": "चूना लगा", "title": "उसको चूना", "highlight_words": ["चूना", "boss"], "score": 90}, 1, 20)
 check("hook, title and highlighted words are in Roman letters", (c["hook"], c["title"], c["highlight_words"]) == ("CHUNA LAGA", "usko chuna", ["chuna", "boss"]), str(c))
 
-# ---- the language rule: English stays, Hindi/Urdu in Roman letters, everything else translated into English
+# ---- the language rule: English stays, everything else (including Hindi/Urdu) translates into English
 check("which languages are translated", [brain.needs_translation(x) for x in ("en", "en-US", "hi", "ur", "es", "ar", "")]
-      == [False, False, False, False, True, True, False])
+      == [False, False, True, True, True, True, False])
 def by_purpose(prompt, schema=None, purpose=""):
     if purpose == "Caption translation":
         n = int(prompt.split("Lines (")[1].split(")")[0])
@@ -75,12 +75,14 @@ check("Spanish with YouTube's English captions: those are used, tidied by the AI
 out = brain.english_captions(es, "es", "", youtube_english=lambda: None)
 check("Spanish with no English from YouTube: the AI translates it", text(out) == "English line 1 English line 2", text(out))
 check("...each English line on the moment its line was said", out[0]["s"] == 0.0 and out[-1]["s"] >= 5.0 and out[-1]["e"] <= 6.95, str(out))
+out_hi = brain.english_captions(ws("जो उसको"), "hi", "", youtube_english=lambda: None)
+check("Hindi translates to English when AI is available", text(out_hi) == "English line 1", text(out_hi))
 brain.ask_ai = no_ai
 ar = ws("مرحبا يا صديقي كيف حالك")
 out = brain.english_captions(ar, "ar", "", youtube_english=lambda: None)
 check("Arabic with neither: still in English letters", not any(roman.needs_roman(w["w"]) for w in out) and len(out) == 5, text(out))
 out = brain.english_captions(ws("जो उसको"), "hi", "")
-check("Hindi is never translated, only spelled in Roman letters", text(out) == "jo usko", text(out))
+check("Hindi offline fallback remains readable in Roman letters", text(out) == "jo usko", text(out))
 brain.ask_ai = by_purpose
 answers["now"] = ["Hello", "there", "friend."]
 check("English stays English", text(brain.english_captions(ws("hello there friend"), "en", "")) == "Hello there friend.")

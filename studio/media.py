@@ -308,11 +308,12 @@ def youtube_words(url: str):
 
 
 def youtube_english_words(url: str):
-    """YouTube's English captions of a video spoken in another language: ones a person wrote if there are any,
-    otherwise YouTube's own translation of its transcript. Word list like youtube_words, or None."""
+    """YouTube's English captions of a video spoken in another language: human subtitles, explicit English
+    auto-captions, or YouTube's built-in `tlang=en` translation of its original caption track."""
     if not is_youtube(url):
         return None
     import json
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
     with _youtube_guard(url), _ydl({}) as ydl:
         i = ydl.extract_info(url, download=False)
         tracks = []
@@ -320,9 +321,19 @@ def youtube_english_words(url: str):
             for k in ("en", "en-US", "en-GB"):
                 tracks.append(next((f for f in group.get(k) or [] if f.get("ext") == "json3" and f.get("url")), None))
         track = next((t for t in tracks if t), None)
-        if not track:
+        url_to_fetch = track["url"] if track else None
+        if not url_to_fetch:
+            auto = i.get("automatic_captions") or {}
+            orig_key = next((k for k in auto if k.endswith("-orig")), None) or (i.get("language") if i.get("language") in auto else None)
+            orig = next((f for f in auto.get(orig_key) or [] if f.get("ext") == "json3" and f.get("url")), None) if orig_key else None
+            if orig:
+                parts = urlsplit(orig["url"])
+                qs = dict(parse_qsl(parts.query, keep_blank_values=True))
+                qs["tlang"] = "en"
+                url_to_fetch = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(qs), parts.fragment))
+        if not url_to_fetch:
             return None
-        raw = ydl.urlopen(track["url"]).read(40_000_000)
+        raw = ydl.urlopen(url_to_fetch).read(40_000_000)
     words = _caption_words(json.loads(raw), source_end=float(i.get("duration") or 0) or None)
     return words or None
 

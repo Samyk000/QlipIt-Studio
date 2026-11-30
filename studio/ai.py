@@ -76,33 +76,66 @@ def current() -> dict:
             "key": str(d["key"]) if d.get("provider") and "key" in d else config.ai_key()}
 
 
-def provider() -> str:
-    return current()["provider"]
+def provider(settings=None) -> str:
+    return (current() if settings is None else settings)["provider"]
 
 
-def models() -> list:
-    return current()["models"]
+def models(settings=None) -> list:
+    return (current() if settings is None else settings)["models"]
 
 
-def key() -> str:
-    return current()["key"]
+def key(settings=None) -> str:
+    return (current() if settings is None else settings)["key"]
 
 
-def label() -> str:
-    return PROVIDERS.get(provider(), ("",))[0]
+def label(settings=None) -> str:
+    return PROVIDERS.get(provider(settings), ("",))[0]
 
 
-def base_url() -> str:
-    c = current()
+def base_url(settings=None) -> str:
+    c = current() if settings is None else settings
     base = (c["base_url"] or PROVIDERS.get(c["provider"], ("", ""))[1]).rstrip("/")
     if c["provider"] == "ollama" and base and not base.endswith("/v1"):
         base += "/v1"
     return base
 
 
-def ready() -> bool:
-    c = current()
-    return bool(c["provider"] in PROVIDERS and c["models"] and base_url() and (c["key"] or c["provider"] in NO_KEY))
+def ready(settings=None) -> bool:
+    c = current() if settings is None else settings
+    return bool(c["provider"] in PROVIDERS and c["models"] and base_url(c) and (c["key"] or c["provider"] in NO_KEY))
+
+
+def _validated_config(provider_id: str, model_ids, address: str = "", new_key=None, base_settings=None) -> dict:
+    """Validate and normalize provider settings without writing them to disk."""
+    p = ALIASES.get(str(provider_id or "").strip().lower(), str(provider_id or "").strip().lower())
+    if p not in PROVIDERS:
+        raise ValueError("Choose one of the AI services in the list.")
+    if isinstance(model_ids, str):
+        model_ids = model_ids.split(",")
+    ms = [str(m).strip()[:120] for m in (model_ids or []) if str(m).strip()][:5]
+    if not ms:
+        raise ValueError("Enter the model to use.")
+    if any(not re.fullmatch(r"[\w.\-:/@]+", m) for m in ms):
+        raise ValueError("A model id has letters, digits and . - : / only.")
+    address = str(address or "").strip().rstrip("/")[:300]
+    if address and not re.fullmatch(r"https?://[^\s]+", address):
+        raise ValueError("The address has to start with http:// or https://")
+    if p == "custom" and not address:
+        raise ValueError("A custom service needs its address, for example http://127.0.0.1:1234/v1")
+    old = current() if base_settings is None else base_settings
+    k = old["key"] if new_key is None and old["provider"] == p else str(new_key or "").strip()[:400]
+    if not k and p not in NO_KEY:
+        raise ValueError("Paste the key for this service.")
+    return {"provider": p, "models": ms, "base_url": address, "key": k}
+
+
+def resolve(override: dict | None = None) -> dict:
+    """Return validated settings from an unsaved form override, or the saved config if none is given."""
+    if not override:
+        return current()
+    k = override.get("key")
+    new_key = None if k is None or (isinstance(k, str) and not k.strip() and not override.get("remove_key")) else str(k)
+    return _validated_config(override.get("provider"), override.get("models"), override.get("base_url") or "", new_key)
 
 
 def public() -> dict:
@@ -119,29 +152,11 @@ def public() -> dict:
 def save(provider_id: str, model_ids, address: str = "", new_key=None) -> dict:
     """Save the choice made in the dashboard. `new_key` None keeps the key that is already there (the page never
     has it to send back); an empty string removes it."""
-    p = ALIASES.get(str(provider_id or "").strip().lower(), str(provider_id or "").strip().lower())
-    if p not in PROVIDERS:
-        raise ValueError("Choose one of the AI services in the list.")
-    if isinstance(model_ids, str):
-        model_ids = model_ids.split(",")
-    ms = [str(m).strip()[:120] for m in (model_ids or []) if str(m).strip()][:5]
-    if not ms:
-        raise ValueError("Enter the model to use.")
-    if any(not re.fullmatch(r"[\w.\-:/@]+", m) for m in ms):
-        raise ValueError("A model id has letters, digits and . - : / only.")
-    address = str(address or "").strip().rstrip("/")[:300]
-    if address and not re.fullmatch(r"https?://[^\s]+", address):
-        raise ValueError("The address has to start with http:// or https://")
-    if p == "custom" and not address:
-        raise ValueError("A custom service needs its address, for example http://127.0.0.1:1234/v1")
-    old = current()
-    k = old["key"] if new_key is None and old["provider"] == p else str(new_key or "").strip()[:400]
-    if not k and p not in NO_KEY:
-        raise ValueError("Paste the key for this service.")
+    cfg = _validated_config(provider_id, model_ids, address, new_key)
     with _lock:
         f = _file()
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"provider": p, "models": ms, "base_url": address, "key": k}), encoding="utf-8")
+        tmp.write_text(json.dumps(cfg), encoding="utf-8")
         try:
             os.chmod(tmp, 0o600)        # the key is only for whoever runs the server
         except OSError:
@@ -195,14 +210,28 @@ def list_models(provider_id=None, address=None, with_key=None) -> list:
     return sorted({m for m in found if m})[:400]
 
 
-def test() -> dict:
-    """One tiny request with the settings in use, to prove the key, the address and the model all work."""
-    ms = models()
-    if not ready():
+def test(settings: dict | None = None) -> dict:
+    """One tiny request with the given or saved settings, to prove the key, address and model work quickly."""
+    cfg = current() if settings is None else settings
+    if not ready(cfg):
         raise ValueError("Save a service, a model and a key first.")
-    out, sent, wrote = call(ms[0], 'Answer with a JSON array that holds the single string "ok".', {"type": "ARRAY", "items": {"type": "STRING"}})
-    clear_problem()
-    return {"ok": True, "model": ms[0], "tokens": sent + wrote, "answer": str(out)[:80]}
+    ms = models(cfg)
+    out, sent, wrote = call(
+        ms[0],
+        'Answer with a JSON array that holds the single string "ok".',
+        {"type": "ARRAY", "items": {"type": "STRING"}},
+        deadline=time.monotonic() + 22,
+        settings=cfg,
+        max_tokens=128,
+        slot_timeout=4.0,
+    )
+    if settings is None or cfg == current():
+        clear_problem()
+    hint = ""
+    low_m = ms[0].lower()
+    if ":free" in low_m or any(tag in low_m for tag in ("1b", "1.5b", "1.7b", "2b", "3b")):
+        hint = "Small or free models pass connection checks but may run out of tokens on full videos; add a fallback model or use gemini-2.5-flash / gpt-4o-mini if clips fall back to loudness."
+    return {"ok": True, "model": ms[0], "provider": provider(cfg), "tokens": sent + wrote, "answer": str(out)[:80], "hint": hint}
 
 
 class AIError(RuntimeError):
@@ -242,27 +271,48 @@ def context_too_small(e) -> bool:
     return bool(_CONTEXT_ERROR.search(str(e)))
 
 
-def explain(e) -> str:
+def is_small_model(settings=None) -> bool:
+    """True for local providers or compact <=4B / :free models that work best with shorter transcript chunks."""
+    c = dict(current() if settings is None else settings)
+    p = str(c.get("provider") or "").lower()
+    if p in ("ollama", "custom"):
+        return True
+    first = str((c.get("models") or [""])[0] or "").lower()
+    return ":free" in first or bool(re.search(r"(?:^|[:\-_/])(?:0\.\d+b|1b|1\.5b|1\.7b|2b|3b|4b|e2b)(?:$|[:\-_/])", first))
+
+
+def explain(e, settings=None) -> str:
     """What went wrong with an AI call, in words the owner can act on."""
     text, low = str(e), str(e).lower()
-    name = (models() or ["?"])[0]
+    cfg = current() if settings is None else settings
+    p = provider(cfg)
+    lbl = label(cfg)
+    name = (models(cfg) or ["?"])[0]
+    if "does not support chat" in low or "does not support generate" in low:
+        if p == "ollama":
+            return (f"Ollama says \"{name}\" cannot run chat or its model files are missing on disk. "
+                    f"Run \"ollama pull {name}\" or pick another installed model.")
+        return f"{lbl} model \"{name}\" does not support chat completions. Pick a chat model."
     if context_too_small(e):
-        return (f"{label()} model \"{name}\" could not fit this transcript in its context window. "
+        return (f"{lbl} model \"{name}\" could not fit this transcript in its context window. "
                 f"Pick a model with a bigger context, or use a shorter video.")
+    if "ran out of output tokens" in low or ("finish_reason" in low and "length" in low) or "max_tokens" in low:
+        return (f"{lbl} model \"{name}\" ran out of output tokens before finishing the clip list. "
+                f"Pick a stronger model (e.g. gemini-2.5-flash, gpt-4o-mini) or add a fallback model under Settings, AI.")
     if "404" in text or "not found" in low or "does not exist" in low or "unknown model" in low or "not_found" in low:
-        return f"{label()} doesn't know the model \"{name}\". Open Settings, AI, press Find models and pick one from the list."
+        return f"{lbl} doesn't know the model \"{name}\". Open Settings, AI, press Find models and pick one from the list."
     if "401" in text or "403" in text or "api key" in low or "api_key" in low or "unauthorized" in low or "permission" in low:
-        return f"{label()} refused the key. Paste a working key under Settings, AI."
+        return f"{lbl} refused the key. Paste a working key under Settings, AI."
     if "429" in text or "quota" in low or "rate limit" in low or "exhausted" in low:
-        return f"{label()} says the key has hit its limit or has no credit left. Check the account with {label()}, or try again later."
+        return f"{lbl} says the key has hit its limit or has no credit left. Check the account with {lbl}, or try again later."
     if "connect" in low or "timed out" in low or "timeout" in low or "getaddrinfo" in low or "refused" in low:
-        if provider() == "ollama":
+        if p == "ollama":
             return "QlipIt couldn't reach Ollama. Check that Ollama is running (`ollama serve`)."
-        if provider() == "custom":
-            return f"QlipIt couldn't reach your custom AI service. Check that your local AI server (e.g. LM Studio, LocalAI) is running at {base_url()}."
-        return f"QlipIt couldn't reach {label()}. Check the internet connection."
+        if p == "custom":
+            return f"QlipIt couldn't reach your custom AI service. Check that your local AI server (e.g. LM Studio, LocalAI) is running at {base_url(cfg)}."
+        return f"QlipIt couldn't reach {lbl}. Check the internet connection."
     if "malformed" in low or "schema" in low or "did not answer with json" in low:
-        return f"{label()} model \"{name}\" returned output that didn't match the required format. Try another model."
+        return f"{lbl} model \"{name}\" returned output that didn't match the required format. Try another model."
     return ""
 
 
@@ -277,9 +327,26 @@ def clear_problem():
     problem.update(text="", at=0.0)
 
 
+def _unwrap_error(raw: str) -> str:
+    """Turn nested provider JSON errors like {\"error\":{\"message\":\"...\"}} into a clean short sentence."""
+    clean = (raw or "").strip()
+    try:
+        parsed = json.loads(clean)
+        if isinstance(parsed, dict):
+            err = parsed.get("error")
+            if isinstance(err, dict) and err.get("message"):
+                clean = str(err["message"])
+            elif isinstance(err, str) and err:
+                clean = err
+            elif parsed.get("message"):
+                clean = str(parsed["message"])
+    except (ValueError, TypeError):
+        pass
+    return re.sub(r"\s+", " ", clean).strip()[:220].replace(key() or "\0", "<key>")
+
+
 def _fail(r, model):
-    text = r.text[:300].replace(key() or "\0", "<key>")
-    raise AIError(f"HTTP {r.status_code} {text}")
+    raise AIError(f"HTTP {r.status_code}: {_unwrap_error(r.text)}")
 
 
 # ---------------------------------------------------------------- the schema, said in words for chat models
@@ -443,8 +510,12 @@ def _timeout(ceiling):
     return min(ceiling, left)
 
 
+def _max_tokens():
+    return getattr(_request, "max_tokens", MAX_OUTPUT_TOKENS)
+
+
 # ---------------------------------------------------------------- one call
-def call(model: str, prompt: str, schema: dict, *, deadline=None, settings=None):
+def call(model: str, prompt: str, schema: dict, *, deadline=None, settings=None, max_tokens: int | None = None, slot_timeout: float | None = None):
     """Ask one model. Returns (the parsed JSON answer, tokens sent, tokens written back).
     A service that keeps the line open without answering (some send padding to hold the connection) is
     given up on after AI_SECONDS, so a video can never wait on it for ever."""
@@ -457,12 +528,16 @@ def call(model: str, prompt: str, schema: dict, *, deadline=None, settings=None)
     ask = {"gemini": _gemini, "openai": _openai, "anthropic": _anthropic}[how]
     box, secs = {}, seconds()
     end = min(time.monotonic() + secs, deadline) if deadline is not None else time.monotonic() + secs
+    limit_secs = max(1.0, end - time.monotonic())
+    wait_for = max(0.0, end - time.monotonic())
+    if slot_timeout is not None:
+        wait_for = min(wait_for, max(0.0, slot_timeout))
     slots, abandoned = _slots, threading.Event()
-    if not slots.acquire(timeout=max(0.0, end - time.monotonic())):
+    if not slots.acquire(timeout=wait_for):
         raise AITimeoutError("AI capacity is still occupied by active or timed-out requests. Try again after they finish.")
 
     def work():
-        _request.deadline, _request.abandoned, _request.settings = end, abandoned, settings
+        _request.deadline, _request.abandoned, _request.settings, _request.max_tokens = end, abandoned, settings, (max_tokens or MAX_OUTPUT_TOKENS)
         try:
             out, sent, wrote = ask(model, prompt, schema)
             sent, wrote = _tokens(sent), _tokens(wrote)
@@ -486,7 +561,7 @@ def call(model: str, prompt: str, schema: dict, *, deadline=None, settings=None)
     t.join(max(0.0, end - time.monotonic()))
     if t.is_alive():
         abandoned.set()
-        raise AITimeoutError(f"The AI did not answer in time ({secs:g}s). Try a faster model.")
+        raise AITimeoutError(f"The AI did not answer in time ({limit_secs:g}s). Try a faster model.")
     if "err" in box:
         raise box["err"]
     return box["out"]
@@ -495,7 +570,7 @@ def call(model: str, prompt: str, schema: dict, *, deadline=None, settings=None)
 def _gemini(model, prompt, schema):
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json", "responseSchema": schema,
-                                 "maxOutputTokens": MAX_OUTPUT_TOKENS}}
+                                 "maxOutputTokens": _max_tokens()}}
     r = httpx.post(f"{base_url()}/{model}:generateContent", json=body, headers={"x-goog-api-key": key()}, timeout=_timeout(120))
     if r.status_code != 200:
         _fail(r, model)
@@ -509,11 +584,14 @@ def _openai(model, prompt, schema):
         headers["HTTP-Referer"] = "https://qlipit.app"
         headers["X-Title"] = "QlipIt Studio"
     body = {"model": model, "messages": [{"role": "user", "content": _wrapped(prompt, schema)}],
-            "max_tokens": MAX_OUTPUT_TOKENS, "temperature": 0.4, "response_format": {"type": "json_object"}}
+            "max_tokens": _max_tokens(), "temperature": 0.4, "response_format": {"type": "json_object"}}
     if provider() == "openrouter":
         # A thinking model otherwise spends the whole answer budget on hidden reasoning and returns content
         # null with finish_reason "length": measured with nvidia/nemotron-3.5-lightning. We only want the JSON.
         body["reasoning"] = {"enabled": False}
+    elif provider() == "ollama":
+        # Keep local thinking models (e.g. qwen3.5) from spending minutes/tokens on hidden reasoning blocks.
+        body["reasoning_effort"] = "none"
     r = None
     for _ in range(3):  # the existing capability budget, not a retry of arbitrary bad requests
         r = httpx.post(f"{base_url()}/chat/completions", json=dict(body), headers=headers, timeout=_timeout(180))
@@ -526,6 +604,8 @@ def _openai(model, prompt, schema):
             body.pop("temperature")
         elif any(x in refusal for x in ("response_format", "json_object", "format")) and "response_format" in body:
             body.pop("response_format")
+        elif "reasoning_effort" in refusal and "reasoning_effort" in body:
+            body.pop("reasoning_effort")
         elif "reasoning" in refusal and "reasoning" in body:
             body.pop("reasoning")   # a model that cannot separate thinking from its answer
         elif any(x in refusal for x in ("max_tokens", "max_completion_tokens", "maximum")) and "max_tokens" in body:
@@ -541,7 +621,7 @@ def _openai(model, prompt, schema):
 
 
 def _anthropic(model, prompt, schema):
-    body = {"model": model, "max_tokens": MAX_OUTPUT_TOKENS, "messages": [{"role": "user", "content": _wrapped(prompt, schema)}]}
+    body = {"model": model, "max_tokens": _max_tokens(), "messages": [{"role": "user", "content": _wrapped(prompt, schema)}]}
     r = httpx.post(f"{base_url()}/messages", json=body, timeout=_timeout(180),
                    headers={"x-api-key": key(), "anthropic-version": "2023-06-01"})
     if r.status_code != 200:

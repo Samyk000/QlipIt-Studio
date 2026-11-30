@@ -1538,8 +1538,8 @@ def ai_usage():
 
 # ---------------------------------------------------------------- the AI key and model, set from the dashboard
 # Only the owner (or an admin, when accounts are on) reaches these. The key is never sent back to the page.
-def _ai_error(e) -> str:
-    return safe.friendly(e, 300).replace(ai.key() or "\0", "<key>")
+def _ai_error(e, settings=None) -> str:
+    return safe.friendly(e, 300).replace(ai.key(settings) or "\0", "<key>")
 
 
 @app.get("/api/ai")
@@ -1576,20 +1576,28 @@ def ai_models(request: Request, body: dict = Body(default={})):
 
 
 @app.post("/api/ai/test")
-def ai_test(request: Request):
+def ai_test(request: Request, body: dict = Body(default={})):
     _admin(request)
     _throttle("aitest:" + ctx.uid(), 20, 600)
+    override = body if isinstance(body, dict) and any(k in body for k in ("provider", "models", "base_url", "key")) else None
     try:
-        res = ai.test()
-        ai.clear_problem()
+        cfg = ai.resolve(override)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+    using_saved = override is None or cfg == ai.current()
+    try:
+        res = ai.test(cfg)
+        if using_saved:
+            ai.clear_problem()
         usage.forget_all()
         return res
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:  # noqa: BLE001
-        ai.note_problem(e)
+        if using_saved:
+            ai.note_problem(e)
         usage.forget_all()
-        raise HTTPException(502, ai.explain(e) or "The AI did not answer: " + _ai_error(e))
+        raise HTTPException(502, ai.explain(e, settings=cfg) or "The AI did not answer: " + _ai_error(e, settings=cfg))
 
 
 # ================================================================ overview and settings

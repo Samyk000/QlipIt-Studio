@@ -377,6 +377,28 @@ class SelectionTests(IsolatedTest):
                 self.assertIn("acoustic", info["note"].lower())
                 self.assertIn("loudness", clips[0]["reason"].lower())
 
+    def test_output_token_truncation_retries_with_reduced_quota_before_fallback(self):
+        err = ai.AIError("The AI ran out of output tokens before it finished its answer.")
+        ask = patch.object(brain, "ask_ai", side_effect=[err, ([CLIP], "chosen", 4)]).start()
+        clips, info = brain.find_clips(speech(120), np.zeros(60), 60, max_clips=2, min_len=8, max_len=20)
+        self.assertEqual(len(clips), 1)
+        self.assertEqual(info["model"], "chosen")
+        self.assertEqual(ask.call_count, 2)
+
+    def test_output_token_truncation_explains_reason_when_retry_also_fails(self):
+        err = ai.AIError("The AI ran out of output tokens before it finished its answer.")
+        patch.object(brain, "ask_ai", side_effect=err).start()
+        clips, info = brain.find_clips(speech(120), np.zeros(60), 60, max_clips=2, min_len=8, max_len=20)
+        self.assertEqual(len(clips), 2)
+        self.assertIn("acoustic", info["note"].lower())
+        self.assertIn("output tokens", info["note"].lower())
+
+    def test_small_or_local_model_uses_compact_five_minute_windows(self):
+        with patch.object(ai, "is_small_model", return_value=True):
+            ask = patch.object(brain, "ask_ai", return_value=([], "ollama-local", 3)).start()
+            brain.find_clips(speech(1600), np.zeros(800), 800, max_clips=6, min_len=8, max_len=20)
+        self.assertGreaterEqual(ask.call_count, 3)
+
     def test_valid_abstention_is_not_overridden_by_acoustic_fallback(self):
         patch.object(brain, "ask_ai", return_value=([], "chosen", 3)).start()
         fallback = patch.object(brain, "fallback_by_loudness").start()

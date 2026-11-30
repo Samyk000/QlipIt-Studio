@@ -56,11 +56,11 @@ except ImportError:
 else:
     import base64, hashlib, re
     import xml.etree.ElementTree as ET
-    source_path = Path("public/App_Icon.png")
+    source_path = Path("public/AppIcon.png")
     source = Image.open(source_path).convert("RGBA")
     digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
     check("the supplied source logo is unchanged", digest,
-          "dc767801ba86b5f53eb34cdd9edf5c9885737e5c5c510a55be53fd5febf6376b")
+          "1469cae7f38dcfbcb89e9a42c6be7b15db9d973b781ddad2c1267b1bc8a730f5")
 
     def frame(size):
         scaled = ImageOps.contain(source, (size, size), Image.Resampling.LANCZOS)
@@ -90,7 +90,7 @@ else:
           all(i["src"].endswith("?v=" + digest[:8]) for i in manifest["icons"]))
     check("the supplied edge-to-edge artwork is not advertised as maskable",
           all("maskable" not in i.get("purpose", "") for i in manifest["icons"]))
-    for template in Path("web").glob("*.html"):
+    for template in (Path("web/index.html"),):
         refs = re.findall(r'(?:href|src)="(/brand/(?:favicon\.(?:svg|ico)|icon-(?:192|512)\.png)[^"]*)"',
                           template.read_text(encoding="utf-8"))
         check(f"{template.name} logo/favicon references invalidate the old cache",

@@ -151,11 +151,11 @@ def _even(items, limit):
     return [items[i] for i in np.linspace(0, len(items) - 1, min(len(items), limit), dtype=int)] if items else []
 
 
-def _fmt(lines):
+def _fmt(lines, context_chars=CONTEXT_CHARS):
     rows = [f"[{l['s']:.1f}] {'(LOUD) ' if l['loud'] else ''}{'(CHAT) ' if l.get('chat') else ''}{_safe(l['text'], 2000)}"
             for l in lines]
     # Keep coverage of the entire analyzed window rather than silently keeping only its first lines.
-    while sum(len(row) + 1 for row in rows) > CONTEXT_CHARS:
+    while sum(len(row) + 1 for row in rows) > context_chars:
         rows = _even(rows, max(1, len(rows) // 2))
     return "\n".join(rows)
 
@@ -374,7 +374,7 @@ def _candidate_context(lines, words, start, end, min_len, max_len):
     return [], []
 
 
-def _selection_prompt(lines, words, start, end, min_len, max_len, title, uploader, n, note="", prefix=None):
+def _selection_prompt(lines, words, start, end, min_len, max_len, title, uploader, n, note="", prefix=None, context_chars=CONTEXT_CHARS):
     grounded = config.env("QLIPIT_SELECTION_PROMPT", "legacy").strip().lower() == "grounded"
     if grounded:
         segments, candidates = _candidate_context(lines, words, start, end, min_len, max_len)
@@ -383,7 +383,7 @@ def _selection_prompt(lines, words, start, end, min_len, max_len, title, uploade
         prefix = GROUNDED_HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=n)
         return prefix + note + GROUNDED_RULES.format(context="\n".join(rows)), GROUNDED_SCHEMA, candidates
     prefix = prefix if prefix is not None else HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=n)
-    return prefix + note + RULES.format(min_len=min_len, max_len=max_len, transcript=_fmt(lines)), SCHEMA, None
+    return prefix + note + RULES.format(min_len=min_len, max_len=max_len, transcript=_fmt(lines, context_chars)), SCHEMA, None
 
 
 def _selections(out, lines, words, start, end, min_len, max_len, candidates=None):
@@ -446,38 +446,76 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
     lines = make_lines(words, z)
     if not lines:
         return [], {"model": None, "note": "No speech found."}
-    found, used_model, tokens, failed = [], None, 0, []
+    found, used_model, tokens, failed, failure_reasons = [], None, 0, [], []
+    compact = ai.is_small_model()
+    win_sec = 5 * 60 if compact else WINDOW_SEC
+    char_budget = 10000 if compact else CONTEXT_CHARS
     t = 0.0
     windows = []
     while t < duration:
-        windows.append((t, min(duration, t + WINDOW_SEC)))
-        t += WINDOW_SEC - min(OVERLAP_SEC, max_len, WINDOW_SEC - 1)
-    per_window = max(2, min(8, int(np.ceil(max_clips * 1.5 / len(windows))) + 1))
+        windows.append((t, min(duration, t + win_sec)))
+        t += win_sec - min(OVERLAP_SEC, max_len, win_sec - 1)
+    raw_quota = int(np.ceil(max_clips * 1.5 / len(windows))) + 1
+    per_window = min(3, max(1, raw_quota)) if compact else max(2, min(8, raw_quota))
     total_windows = max(1, len(windows))
+
+    def ask_slice(sa, sb, q):
+        nonlocal tokens, used_model
+        sc = [l for l in lines if sa <= l["s"] < l["e"] <= sb]
+        sw = _selection_words(words, sa, sb)
+        if len(sc) < 3:
+            return []
+        sp, ss, scands = _selection_prompt(sc, sw, sa, sb, min_len, max_len, title, uploader, q, context_chars=char_budget)
+        if scands == []:
+            return []
+
+        def scheck(out):
+            return _selections(out, sc, sw, sa, sb, min_len, max_len, scands)
+
+        out, model, spent = ask_ai(sp, ss, purpose="Video: finding clips", validate=scheck)
+        tokens += spent
+        resolved = scheck(out)
+        used_model = model
+        return resolved
+
+    def record_failure(sa, sb, exc):
+        nonlocal tokens
+        tokens += getattr(exc, "spent", 0)
+        failed.append((sa, sb))
+        failure_reasons.append(ai.explain(exc) or str(exc))
+        log(f"AI window {sa:.0f}-{sb:.0f}s failed: {exc}")
+
+    def run_window(a, b, quota):
+        try:
+            return ask_slice(a, b, quota)
+        except Exception as e:  # noqa: BLE001
+            tokens_before = getattr(e, "spent", 0)
+            if "ran out of output tokens" in str(e).lower():
+                if b - a >= min_len * 2 + 60:
+                    nonlocal tokens
+                    tokens += tokens_before
+                    mid = (a + b) / 2.0
+                    half_quota = max(1, min(3, math.ceil(quota / 2)))
+                    recovered = []
+                    for sa, sb in ((a, min(b, mid + max_len / 2)), (max(a, mid - max_len / 2), b)):
+                        try:
+                            recovered += ask_slice(sa, sb, half_quota)
+                        except Exception as sub_e:  # noqa: BLE001
+                            record_failure(sa, sb, sub_e)
+                    return recovered
+                if quota > 1:
+                    tokens += tokens_before
+                    try:
+                        return ask_slice(a, b, max(1, min(2, quota // 2)))
+                    except Exception as retry_e:  # noqa: BLE001
+                        e = retry_e
+            record_failure(a, b, e)
+            return []
+
     for wi, (a, b) in enumerate(windows):
         if progress:
             progress(wi / total_windows)
-        chunk = [l for l in lines if a <= l["s"] < l["e"] <= b]
-        chunk_words = _selection_words(words, a, b)
-        if len(chunk) < 3:
-            continue
-        prompt, schema, candidates = _selection_prompt(chunk, chunk_words, a, b, min_len, max_len, title, uploader, per_window)
-        if candidates == []:
-            continue
-
-        def check(out):
-            return _selections(out, chunk, chunk_words, a, b, min_len, max_len, candidates)
-
-        try:
-            out, model, spent = ask_ai(prompt, schema, purpose="Video: finding clips", validate=check)
-            tokens += spent
-            resolved = check(out)
-            used_model = model
-            found += resolved
-        except Exception as e:  # noqa: BLE001
-            tokens += getattr(e, "spent", 0)
-            failed.append((a, b))
-            log(f"AI window {a:.0f}-{b:.0f}s failed: {e}")
+        found += run_window(a, b, per_window)
     if progress:
         progress(1.0)
     note = ""
@@ -489,7 +527,8 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
             if e > s:
                 found.append(dict(c, start=s, end=e))
     if failed:
-        note = "Failed AI windows used an acoustic loudness fallback, not semantic or visual ranking."
+        why = next((r for r in failure_reasons if r), "")
+        note = f"Failed AI windows used an acoustic loudness fallback{f': {why}' if why else ', not semantic or visual ranking.'}"
     clips = []
     for c in sorted(found, key=lambda c: (-_num(c.get("score")), c["start"], c["end"])):
         s, e = c["start"], c["end"]
@@ -660,8 +699,8 @@ def judge_signals(z, chat, start, now):
 
 
 FIX_SCHEMA = {"type": "ARRAY", "items": {"type": "STRING"}}
-# Languages whose captions keep the words that were said: English as it is, Hindi and Urdu in Roman letters.
-KEEP_LANGS = ("en", "hi", "ur")
+# Only English transcripts skip translation; every other language is translated into English captions.
+KEEP_LANGS = ("en",)
 
 
 def needs_translation(lang: str) -> bool:
@@ -703,11 +742,11 @@ def translate_caption_words(words: list, lang: str = "", title: str = "") -> lis
 
 
 def english_captions(words: list, lang: str, title: str = "", youtube_english=None) -> list:
-    """Captions for a clip, always in English letters:
-    English stays as it was said, Hindi and Urdu become Roman letters (the same words, tidied by the AI), and any
-    other language is translated into English: YouTube's own English captions first, then the AI. With neither,
-    the words as heard (Arabic and similar scripts still spelled in Roman letters)."""
-    if not needs_translation(lang):
+    """Captions for a clip, always in English:
+    English stays as it was said (tidied by AI), while any other language is translated into English
+    (YouTube's English captions first, then AI translation). Offline/no-AI fallback keeps words drawable."""
+    has_foreign_script = any(roman.needs_roman(w.get("w", "")) for w in words)
+    if not needs_translation(lang) and not has_foreign_script:
         return fix_caption_words(words, title, lang)
     if youtube_english:
         try:
@@ -717,7 +756,7 @@ def english_captions(words: list, lang: str, title: str = "", youtube_english=No
         if en and len(en) >= 3:
             return fix_caption_words(en, title)
     try:
-        return roman.words(translate_caption_words(words, lang, title))
+        return roman.words(translate_caption_words(words, lang or "detected", title))
     except Exception:  # noqa: BLE001
         return roman.words(words)
 

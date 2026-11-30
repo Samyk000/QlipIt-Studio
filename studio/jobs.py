@@ -802,20 +802,23 @@ def render_one(job, clip, words=None, attempt=None):
                 not all(isinstance(w[k], (int, float)) and math.isfinite(w[k]) for k in ("s", "e")) for w in words):
             raise ValueError("The saved transcript is corrupt. Restore it or process the original video again.")
         check()
-        span = [settings["start"], settings["end"], "en2"]
+        span = [settings["start"], settings["end"], "en3"]
         if settings.get("fixed_for") == span and settings.get("fixed_words") and not any(
                 roman.needs_roman(w.get("w", "")) for w in settings["fixed_words"]):
             raw = settings["fixed_words"]
         else:
-            raw = [w for w in words if settings["start"] - 1 <= w["s"] <= settings["end"] + 1]
+            orig_raw = [w for w in words if settings["start"] - 1 <= w["s"] <= settings["end"] + 1]
+            raw = orig_raw
             progress(phase="Preparing captions")
             try:
                 usage.set_context(job.get("creator"), job.get("title") or "")
-                raw = brain.english_captions(raw, job.get("lang") or "", job.get("title") or "",
-                                           youtube_english=lambda: _english_part(job, settings))
+                raw = brain.english_captions(orig_raw, job.get("lang") or "", job.get("title") or "",
+                                             youtube_english=lambda: _english_part(job, settings))
+                needed_tl = brain.needs_translation(job.get("lang") or "") or any(roman.needs_roman(w.get("w", "")) for w in orig_raw)
+                if not needed_tl or raw != roman.words(orig_raw):
+                    settings.update(fixed_words=raw, fixed_for=span)
             except Exception:
                 check()
-            settings.update(fixed_words=raw, fixed_for=span)
         check()
         asset = _successful_voice_asset(job, clip, settings)
         off = source["offset"]
@@ -1504,7 +1507,8 @@ def _process_job(job):
             job["clips"].append(c)
             _reserve_attempt(job, c, _clip_settings(c))
             futures.append((renders.submit(ctx.bind(_tracked), job, make, c, list(words)), c))
-        job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
+        active_note = next((n for n in reversed(notes) if "loudness fallback" in n.lower()), "")
+        job["ai"] = {"model": model, "tokens": tokens, "note": active_note, "log": notes[-5:]}
         job["done_blocks"] = bi + 1       # a restart from here on carries on with the next part
         save(job)
     if futures:
@@ -1525,8 +1529,13 @@ def _process_job(job):
     clips = job["clips"]
     ready = sum(c.get("status") == "done" and bool(c.get("file")) for c in clips)
     outcome = "empty" if not clips else "success" if ready == len(clips) else "partial" if ready else "failed"
-    job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:],
-                 "note": "The AI was unavailable, so clips were picked by loudness only." if clips and not model else ""}
+    fallback_note = next((n for n in reversed(notes) if "loudness fallback" in n.lower()), "")
+    if clips and not model:
+        reason = fallback_note.split(":", 1)[1].strip() if ":" in fallback_note else ""
+        final_note = f"Clips were picked by loudness only — {reason}" if reason else "Clips were picked by loudness only because the AI did not return usable selections."
+    else:
+        final_note = fallback_note
+    job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:], "note": final_note}
     stage = "Ready" if outcome == "success" else "Nothing clip-worthy was found" if outcome == "empty" else f"{ready} of {len(clips)} clips ready"
     states.transition_job_status(job, states.JobStatus.DONE)
     _set(job, stage=stage, outcome=outcome, progress=1.0 if outcome == "success" else 0.0, took=round(time.time() - t0))

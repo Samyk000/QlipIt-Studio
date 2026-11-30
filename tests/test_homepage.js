@@ -161,27 +161,34 @@ async function check(name, test) {
     assert.equal(recent.includes('class="metrics-strip"'), false, "Homepage has no summary strip");
     for (const text of ["Clip activity", "Creators Fleet", "AI INTELLIGENCE", "NEURAL SPEECH ENGINE", "Next steps"])
       assert.equal(recent.includes(text), false, text + " is removed from Homepage");
-    assert.ok(recent.includes("Recent clips"), "Recent clips heading is rendered");
+    assert.ok(recent.includes("Recent"), "Recent heading is rendered");
     assert.ok(recent.includes("Second Clip"), "Clips are rendered");
     assert.ok(recent.indexOf("Second Clip") < recent.indexOf("First Clip"), "Newest clip appears first");
     assert.ok(recent.includes('data-v="library"'), "View all links to All videos");
+    assert.equal(recent.includes('class="clip-tags"'), false, "clip cards have no cluttered tags");
+    p.run("drawShell()");
+    assert.equal(p.nodes.get("#nav").innerHTML.includes('data-v="settings"'), false, "Settings moved out of top nav");
+    assert.ok(p.nodes.get("#foot").innerHTML.includes('data-v="settings"'), "Settings placed at bottom of sidebar");
     assert.equal(hero.innerHTML, "existing composer");
   });
-  await check("Usage keeps its shared metrics strip", () => {
+  await check("Usage renders Soft Bento KPI cards and interactive chart", () => {
     const p = page();
     p.state.usage = {ready: true, today_calls: 3, today_tokens: 1200, calls_total: 8, tokens_total: 2500,
                      daily: [{day: "2026-11-19", tokens: 1200, calls: 3}]};
     p.run("drawUsage()");
     const usage = p.nodes.get("#usage").innerHTML;
-    assert.match(usage, /class="metrics-strip"/);
+    assert.match(usage, /class="metrics-strip usage-kpis"/);
+    assert.ok(usage.includes('class="kpi-card"'), "Usage uses Soft Bento KPI cards");
     for (const text of ["Calls today", "Tokens today", "Calls total", "Tokens total"])
       assert.ok(usage.includes(text), text + " stays on Usage");
   });
-  await check("sidebar keeps the compact 80 by 45px logo with STUDIO, without duplicate QlipIt text", () => {
+  await check("sidebar keeps the compact updated app icon with QlipIt Studio badge", () => {
     const brand = html.match(/<a href="\/" class="brand-link"[\s\S]*?<\/a>/)[0];
-    assert.equal(brand.includes('class="brand-name"'), false, "the image already contains the wordmark");
-    assert.ok(brand.includes('class="brand-badge">STUDIO</span>'));
-    assert.match(html, /\.brand-icon\s*\{[^}]*width:\s*80px;\s*height:\s*45px;[^}]*object-fit:\s*contain/);
+    assert.ok(brand.includes('class="brand-icon"'), "app icon stays on sidebar");
+    assert.ok(brand.includes('/public/AppIcon.png'), "uses updated AppIcon.png");
+    assert.ok(brand.includes('class="brand-name">QlipIt</span>'), "brand wordmark QlipIt renders");
+    assert.ok(brand.includes('class="brand-badge">Studio</span>'), "Studio badge renders");
+    assert.match(html, /\.brand-icon\s*\{[^}]*width:\s*36px;\s*height:\s*36px;/);
   });
   await check("Home uses compact empty state and All videos keeps brand empty state", () => {
     const p = page();
@@ -217,6 +224,17 @@ async function check(name, test) {
     assert.ok(settingsHtml.includes('id="set-account"'), "Account section rendered");
     assert.ok(settingsHtml.includes('id="set-storage"'), "Storage section rendered");
     assert.ok(settingsHtml.includes('id="set-danger"'), "Danger Zone rendered");
+    assert.ok(settingsHtml.includes('data-t="charcoal"') && settingsHtml.includes("Pitch Charcoal"), "Pitch Charcoal 3rd theme option rendered");
+    assert.ok(settingsHtml.includes('data-act="aitest"') && settingsHtml.includes('>Save</button>'), "Settings separates Test connection and Save buttons");
+    assert.ok(settingsHtml.includes('data-act="aiguide"'), "Local AI guide icon/link rendered");
+    assert.ok(html.includes("qwen3.5:4b") && html.includes("granite4:3b") && html.includes("qwen3.5:2b") && html.includes("Live Streams require Cloud AI"), "Local AI guide lists recommended models, setup steps, and live stream notice");
+    assert.equal(p.run('cleanToastText(\'HTTP 400 {"error":{"message":"bad model"}}\')'), "bad model", "Toast unwraps raw JSON provider error");
+    const procJob = {id: "jproc", status: "running", progress_detail: {phase: "Finding the best moments"}, blocks: 2, done_blocks: 1, word_count: 140, clips: [], ai: {tokens: 250}};
+    p.state.jobs = [procJob];
+    p.run('S.openProcInfo = new Set(["jproc"])');
+    assert.ok(p.run('procDrawerHtml(jobOf("jproc"))').includes("140 words"), "Clickable % drawer exposes live transcript/AI progress");
+    p.run('setTheme("charcoal")');
+    assert.equal(p.state.theme, "charcoal", "setTheme switches cleanly to charcoal");
   });
   for (const problem of [quota, unavailable]) {
     await check(`${problem === quota ? "credit-limit" : "unavailable-model"} warning is compact, escaped, and accessible`, () => {
@@ -346,6 +364,46 @@ async function check(name, test) {
       assert.equal(hasAIWarning(p), false);
     });
   }
+  await check("Settings Test connection sends live candidate provider/model without wiping unsaved fields, and accents apply globally", async () => {
+    const p = page();
+    p.state.status = { accounts: false, user: { is_admin: true, name: "User" }, ai: { ready: true, provider: "openrouter", model: "google/gemini-2.5-flash", problem: "" } };
+    p.state.ai = {
+      ready: true, provider: "openrouter", models: ["google/gemini-2.5-flash"], base_url: "", has_key: true, key_hint: "1234",
+      providers: [
+        { id: "openrouter", label: "OpenRouter", address: "https://openrouter.ai/api/v1", needs_key: true, example: "google/gemini-2.5-flash" },
+        { id: "ollama", label: "Ollama (on this machine)", address: "http://127.0.0.1:11434/v1", needs_key: false, example: "llama3.1" }
+      ]
+    };
+    const posted = [];
+    p.context.fetch = async (url, opt) => {
+      if (url === "/api/ai/test") {
+        posted.push(JSON.parse(opt.body));
+        return { ok: true, status: 200, json: async () => ({ ok: true, model: "qwen3.5:4b", provider: "ollama", answer: "['ok']", hint: "" }) };
+      }
+      if (url === "/api/status") return { ok: true, status: 200, json: async () => p.state.status };
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+    p.run('var __toasts=[]; toast = (m, k) => __toasts.push([m, k]);');
+    const prov = p.node(); prov.value = "ollama";
+    const mod = p.node(); mod.value = "qwen3.5:4b";
+    const base = p.node(); base.value = "http://127.0.0.1:11434/v1";
+    const keyEl = p.node(); keyEl.value = "";
+    p.nodes.set("#ai_provider", prov);
+    p.nodes.set("#ai_model", mod);
+    p.nodes.set("#ai_base", base);
+    p.nodes.set("#ai_key", keyEl);
+    const btn = p.node({ act: "aitest" });
+    await p.dispatch("document:click", { target: btn });
+    assert.equal(posted.length, 1, "POST /api/ai/test called once");
+    assert.equal(posted[0].provider, "ollama", "sends unsaved provider");
+    assert.equal(posted[0].models, "qwen3.5:4b", "sends unsaved model");
+    assert.equal(p.nodes.get("#ai_provider").value, "ollama", "unsaved provider stays selected after test");
+    assert.equal(p.nodes.get("#ai_model").value, "qwen3.5:4b", "unsaved model stays selected after test");
+    assert.ok(p.run('__toasts[0]?.[1] === "ok" && __toasts[0][0].includes("qwen3.5:4b")'), "success toast mentions tested model");
+    assert.doesNotMatch(html, /\.btn\.primary\s*\{\s*background-color:\s*#111111/, "Light Canvas primary CTA binds to --accent");
+    assert.doesNotMatch(html, /\.nav-item\.on\s*\{\s*background-color:\s*#111111/, "Light Canvas active nav binds to --accent");
+    assert.doesNotMatch(html, /\.dotn\s*\{[^}]*#FFA000/, "Notification dot uses --accent token");
+  });
   console.log(`${checks - failures}/${checks} checks passed`);
   process.exitCode = failures ? 1 : 0;
 })();
