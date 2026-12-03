@@ -708,6 +708,19 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
             if not vo_file.is_file() or not vo_file.stat().st_size:
                 raise RuntimeError("Narration generation did not produce usable audio.")
             caption_start, caption_end = 0.0, end - start
+            vo_tempo = 1.0
+            clip_dur = max(1.0, float(end - start))
+            try:
+                probe_out = media.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                       "-of", "default=noprint_wrappers=1:nokey=1", str(vo_file)],
+                                      jid=jid, cancel=cancel)
+                vo_dur = float(probe_out.strip() or 0)
+            except Exception:
+                vo_dur = max((float(w.get("e", 0)) for w in (caption_words or [])), default=0.0)
+            if vo_dur > clip_dur + 0.12:
+                vo_tempo = min(1.5, vo_dur / max(1.0, clip_dur - 0.12))
+                caption_words = [dict(w, s=round(w["s"] / vo_tempo, 2), e=round(w["e"] / vo_tempo, 2))
+                                 for w in (caption_words or [])]
             vo_metadata = {"file": f"{name}_vo.mp3", "words": copy.deepcopy(caption_words), "fingerprint": fingerprint}
         report_progress(on_progress, "captions")
         if cancel:
@@ -717,7 +730,7 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
                         height=resolved["height"], omit_hook=customized)
         result = _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, vo_file=vo_file, vo_mode=vo_mode,
                             jid=jid, resolved=resolved, headline_png=headline_png, source_audio=meta.get("audio", True),
-                            on_progress=on_progress, cancel=cancel)
+                            vo_tempo=vo_tempo if vo_file else 1.0, on_progress=on_progress, cancel=cancel)
         result["geometry"] = resolved
         if resolved["mode"] == "manual":
             result["layout"] = clip.get("layout", "blur")
@@ -730,7 +743,7 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
 
 def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str,
                vo_file: Path = None, vo_mode: str = "mute", jid: str = None, *, resolved=None, headline_png=None,
-               source_audio=True, on_progress=None, cancel=None) -> dict:
+               source_audio=True, vo_tempo: float = 1.0, on_progress=None, cancel=None) -> dict:
     global _qsv_ok
     dur = end - start
     if cancel:
@@ -747,10 +760,11 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     maps = ["-map", "[v]"]
     if vo_file and vo_file.is_file():
         inputs += ["-i", vo_file.name]
+        tempo_filter = f"atempo={vo_tempo:.4f}," if vo_tempo > 1.01 else ""
         if vo_mode == "duck" and source_audio:
-            fc += f";[0:a]volume=0.18[bg];[1:a]apad[vo];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2,atrim=0:{dur:.2f},loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+            fc += f";[0:a]volume=0.18[bg];[1:a]{tempo_filter}apad[vo];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2,atrim=0:{dur:.2f},loudnorm=I=-14:TP=-1.5:LRA=11[a]"
         else:
-            fc += f";[1:a]apad,atrim=0:{dur:.2f},loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+            fc += f";[1:a]{tempo_filter}apad,atrim=0:{dur:.2f},loudnorm=I=-14:TP=-1.5:LRA=11[a]"
         maps += ["-map", "[a]"]
     else:
         maps += ["-map", "0:a:0?", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]

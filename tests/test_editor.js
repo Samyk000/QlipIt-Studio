@@ -575,5 +575,78 @@ async function check(name, test) {
     assert.match(script, /setPointerCapture/); assert.match(script, /ArrowLeft/); assert.match(html, /prefers-reduced-motion:\s*reduce/);
     assert.ok(p.get('label[for="vo_script"]')); p.get("#headline_x").focus(); await p.dispatch("click", button); assert.equal(p.document.activeElement, button); assert.equal(panel.inert, true);
   });
+  await check("clip editor timeline handles trim clip, framing presets auto-activate visual stage, moment transcript isolates speech, and job retry works", async () => {
+    const p = page();
+    p.open();
+    const m = mediaFixture(p);
+    m.transcript = {
+      start: 2, end: 36,
+      words: [
+        { w: "intro", s: 3.0, e: 3.5 },
+        { w: "punchline", s: 12.0, e: 12.6 },
+        { w: "endword", s: 25.0, e: 25.6 }
+      ]
+    };
+    p.run("updateTrimUI()");
+    assert.ok(p.get("#clip_timeline") && p.get("#trim_handle_start") && p.get("#trim_handle_end"), "dual-handle timeline trimmer rendered");
+    assert.ok(p.get("#vo_moment_text").textContent.includes("punchline"), "Audio tab Moment Transcript displays trimmed speech");
+    assert.equal(p.get("#vo_moment_text").textContent.includes("intro"), false, "words outside trimmed span excluded from Moment Transcript");
+    await p.emit(p.get("#trim_handle_start"), "keydown", { key: "ArrowRight", shiftKey: false });
+    assert.equal(Number(p.get("#clip_start").value), 10.5, "Start trim handle adjusts #clip_start");
+    assert.equal(p.get("#tl_apply_btn").hidden, false, "Apply trim button appears when clip length is trimmed");
+    await p.dispatch("click", p.get("[data-act='framepreset']"));
+    assert.equal(p.draft().visual?.framing?.mode, "manual", "Framing preset activates manual framing immediately");
+    assert.equal(p.get("#clean_clip_pane").hidden, false, "Changing framing auto-switches to live visual preview");
+    const retried = [];
+    p.state.jobs[0].status = "error";
+    p.state.jobs[0].error = "Ollama timed out";
+    p.context.fetch = async (url, opt) => {
+      if (url.endsWith("/retry")) { retried.push(JSON.parse(opt.body)); return response({ ...p.state.jobs[0], status: "queued", error: null }); }
+      return response({});
+    };
+    const rbtn = p.document.createElement("button");
+    rbtn.dataset.act = "retryjob"; rbtn.dataset.mode = "resume"; rbtn.dataset.j = "a";
+    await p.dispatch("click", rbtn);
+    assert.equal(retried.length, 1);
+    assert.equal(retried[0].mode, "resume");
+  });
+  await check("trimBounds stays scoped to clip duration, headline design presets & reset trim work, and closing editor keeps pending AI voice script alive", async () => {
+    const p = page();
+    p.open();
+    const m = mediaFixture(p);
+    m.source.start = 0; m.source.end = 1800;
+    p.run("updateTrimUI()");
+    const bounds = JSON.parse(p.run("JSON.stringify(trimBounds(CLIP_DRAFTS[editorKey()], editorMedia()))"));
+    assert.deepEqual(bounds, [10, 40], "trimBounds ignores 30-min video outer bounds and scopes tightly to clip [10, 40]");
+    assert.equal(p.get("#tl_start_lbl").textContent, "0:00");
+    assert.equal(p.get("#tl_end_lbl").textContent, "0:30");
+    await p.emit(p.get("#trim_handle_start"), "keydown", { key: "ArrowRight", shiftKey: false });
+    assert.equal(p.get("#tl_reset_btn").hidden, false);
+    const midnightBtn = p.get("#headline_design_presets [data-hd='midnight']");
+    await p.dispatch("click", midnightBtn);
+    assert.equal(p.draft().visual?.headline?.background?.color, "#111111");
+    await p.dispatch("click", p.get("#tl_reset_btn"));
+    assert.equal(Number(p.get("#clip_start").value), 10);
+    assert.equal(p.get("#tl_reset_btn").hidden, true);
+    const deferredVo = deferred();
+    let aborted = false;
+    p.context.fetch = (url, opt) => {
+      if (url.endsWith("/voice-suggest")) {
+        opt?.signal?.addEventListener("abort", () => { aborted = true; });
+        return deferredVo.promise;
+      }
+      return response({});
+    };
+    const voWork = p.run('requestVoiceScript("suggest")');
+    assert.equal(p.get("#vo_pending_bar").hidden, false, "Voiceover pending progress bar visible while generating");
+    p.get("#clipdlg").close();
+    assert.equal(aborted, false, "Closing clip editor does NOT abort pending AI voiceover request");
+    p.open("a");
+    assert.equal(p.get("#vo_pending_bar").hidden, false, "Reopening same clip still displays pending progress bar");
+    deferredVo.resolve(response({ script: "Fresh clip-fitted script!" }));
+    await voWork;
+    assert.equal(p.draft("a").voScript, "Fresh clip-fitted script!");
+    assert.equal(p.get("#vo_pending_bar").hidden, true);
+  });
   console.log(`${checks - failures}/${checks} checks passed`); process.exitCode = failures ? 1 : 0;
 })();

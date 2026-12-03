@@ -185,8 +185,8 @@ def _urdu_word(w: str) -> str:
         if ch == "ھ":                     # do chashmi he: the "h" of bh, ph, kh, chh...
             out.append("h")
             continue
-        if ch in "اآ":
-            out.append("aa" if ch == "آ" else "a")
+        if ch in "اآأإٱ":
+            out.append("aa" if ch == "آ" else "i" if ch == "إ" else "a")
             prev_cons = False
             continue
         if ch in "وؤ":

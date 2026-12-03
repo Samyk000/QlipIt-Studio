@@ -2915,49 +2915,47 @@
     .proc-pct-btn svg { width: 10px; height: 10px; transition: transform 180ms ease; }
     .proc-pct-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
     .proc-drawer {
-      margin: 6px 0 8px;
-      padding: 10px 12px;
-      border-radius: 14px;
+      margin: 4px 0 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
       background-color: var(--bg-recessed);
       border: 1px solid var(--surface-border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       font-size: 11.5px;
     }
     .proc-steps {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
+      align-items: center;
     }
     .proc-step {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 5px;
-      padding: 4px 8px;
-      border-radius: 9999px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--surface-border);
       color: var(--text-faint);
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
     }
-    .proc-step.done { color: var(--good); border-color: var(--good-soft); }
-    .proc-step.active { color: var(--text-main); border-color: var(--accent); }
+    .proc-step.done { color: var(--good); }
+    .proc-step.active { color: var(--text-main); }
     .proc-step i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
     .proc-step.active i { background: var(--accent); animation: pulse 1.3s infinite; }
     .proc-stats {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 14px;
+      justify-content: space-between;
+      gap: 4px 12px;
       color: var(--text-muted);
       font-weight: 600;
+      font-size: 11px;
     }
-    .proc-stats b { color: var(--text-main); font-weight: 800; }
+    .proc-stats b { color: var(--text-main); font-weight: 700; }
     .att-hint {
       display: flex;
       align-items: center;
@@ -3855,11 +3853,11 @@
        (Explicit hex colors preserved for test_editor.js contrast checks)
        ============================================================ */
     #clipdlg {
-      width: min(95vw, 1080px);
-      height: min(90dvh, 820px);
+      width: min(96vw, 1140px);
+      height: min(92dvh, 840px);
       max-width: calc(100vw - 16px);
-      max-height: min(90dvh, 820px);
-      border-radius: 32px;
+      max-height: min(92dvh, 840px);
+      border-radius: 28px;
       border: 1px solid var(--surface-border);
       background-color: var(--bg-surface);
       box-shadow: var(--popover-shadow);
@@ -3868,48 +3866,48 @@
     .clip-editor-wrap { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
     .clip-dlg-header {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 22px; border-bottom: 1px solid var(--surface-border); background-color: var(--bg-surface); flex: none;
+      padding: 12px 20px; border-bottom: 1px solid var(--surface-border); background-color: var(--bg-surface); flex: none;
     }
-    .clip-dlg-header h2 { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .clip-dlg-header h2 { font-size: 16px; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; }
     .clip-dlg-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .clip-score-badge {
       display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800;
-      padding: 5px 11px; border-radius: 9999px; white-space: nowrap;
+      padding: 4px 10px; border-radius: 9999px; white-space: nowrap;
     }
     .clip-score-badge.s-hi { background-color: var(--card-green); color: var(--pastel-ink); }
     .clip-score-badge.s-mid { background-color: var(--card-yellow); color: var(--pastel-ink); }
     .clip-score-badge.s-low, .clip-score-badge.s-hand { background-color: var(--card-purple); color: var(--pastel-ink); }
     .clip-dlg-duration {
-      font-size: 11.5px; font-weight: 700; color: var(--text-main); padding: 5px 11px;
+      font-size: 11.5px; font-weight: 700; color: var(--text-main); padding: 4px 10px;
       background-color: var(--bg-recessed); border-radius: 9999px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
     .clip-dlg-reason { display: none; }
     .clip-dlg-close {
-      width: 38px; height: 38px; border-radius: 9999px; display: grid; place-items: center;
+      width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center;
       color: var(--text-main); background-color: var(--bg-recessed); border: 0; cursor: pointer; flex: none;
     }
     .clip-dlg-close:hover { background-color: var(--accent); color: var(--accent-ink); }
 
-    .clip-dlg-body { display: grid; grid-template-columns: minmax(320px, .92fr) minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    .clip-dlg-body { display: grid; grid-template-columns: minmax(360px, 1.04fr) minmax(350px, 0.96fr); flex: 1; min-height: 0; overflow: hidden; }
     .clip-stage-col {
       background: #171717;
       display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden;
-      border-right: 1px solid var(--surface-border); padding: 16px; gap: 12px; min-width: 0; min-height: 0;
+      border-right: 1px solid var(--surface-border); padding: 14px 16px; gap: 10px; min-width: 0; min-height: 0;
     }
     .clip-stage-video-box { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
-    .clip-stage-video-box > video { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 18px; display: block; }
+    .clip-stage-video-box > video { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 16px; display: block; }
     .clip-stage-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; justify-content: center; flex: none; }
     .clip-panel-col { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background-color: var(--bg-surface); }
     .clip-panel-col > * { flex-shrink: 0; }
 
     .clip-pane-nav { display: flex; gap: 4px; width: 100%; padding: 4px; background: #111111; border-radius: 9999px; flex: none; }
-    .clip-pane-nav .btn { min-height: 34px; height: auto; padding: 6px 10px; font-size: 12px; flex: 1; border-radius: 9999px; border-color: transparent; }
+    .clip-pane-nav .btn { min-height: 32px; height: auto; padding: 5px 10px; font-size: 12px; flex: 1; border-radius: 9999px; border-color: transparent; }
     .clip-stage-col .btn { background: #242424; color: #F2F0ED; border-color: #474645; }
     .clip-stage-col .btn:hover { background: #343433; color: #FFFFFF; border-color: #6B6A69; }
     .clip-pane-nav .btn[aria-pressed=true] { background: #FFFFFF; color: #121212; border-color: #FFFFFF; }
     .clip-stage-col .btn:focus-visible { outline-color: #FFFFFF; }
     .clip-media-pane { display: flex; flex-direction: column; gap: 8px; width: 100%; flex: 1; min-height: 0; margin: 0; }
-    .clip-media-pane figcaption { color: #BEBBB7; font-size: 11.5px; text-align: center; flex: none; }
+    .clip-media-pane figcaption { color: #BEBBB7; font-size: 11px; text-align: center; flex: none; }
     .clip-stage-col > .editor-note,
     .clip-stage-col .work-progress p,
     .clip-stage-col .work-progress small { color: #E8E5DF; }
@@ -3918,67 +3916,151 @@
     .clip-stage-col .work-progress .bar { background: #374151; }
     .clip-stage-col .work-progress .bar i { background: var(--accent); }
 
+    /* Interactive Pro Timeline Trimmer on Stage */
+    .clip-timeline {
+      width: 100%; flex: none; background: #202228; border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .tl-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; font-weight: 700; color: #E8E5DF; font-variant-numeric: tabular-nums;
+    }
+    .tl-head-meta { display: inline-flex; align-items: center; gap: 8px; }
+    .tl-apply-btn {
+      padding: 3px 9px !important; height: 24px !important; font-size: 11px !important; font-weight: 800 !important;
+      border-radius: 9999px !important; background: var(--accent) !important; color: var(--accent-ink) !important;
+      border-color: var(--accent) !important;
+    }
+    .tl-track {
+      position: relative; height: 34px; border-radius: 10px; background: #121418;
+      border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; cursor: pointer; touch-action: none; user-select: none;
+    }
+    .tl-dim {
+      position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.58); pointer-events: none; z-index: 1;
+    }
+    .tl-dim.left { left: 0; }
+    .tl-dim.right { right: 0; }
+    .tl-window {
+      position: absolute; top: 2px; bottom: 2px; border: 2px solid var(--accent);
+      background: rgba(255, 255, 255, 0.08); border-radius: 8px; z-index: 2; box-sizing: border-box;
+    }
+    .tl-handle {
+      position: absolute; top: -2px; bottom: -2px; width: 14px; padding: 0; border: 0;
+      background: var(--accent); color: var(--accent-ink); cursor: ew-resize; touch-action: none;
+      display: grid; place-items: center; z-index: 3;
+    }
+    .tl-handle::after { content: ""; width: 2px; height: 14px; border-radius: 2px; background: currentColor; opacity: 0.9; }
+    .tl-handle.left { left: -2px; border-radius: 7px 0 0 7px; }
+    .tl-handle.right { right: -2px; border-radius: 0 7px 7px 0; }
+    .tl-playhead {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: #FFFFFF;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.7); pointer-events: none; z-index: 4;
+    }
+
     .editor-settings-nav {
-      display: flex; gap: 4px; padding: 10px 18px; border-bottom: 1px solid var(--surface-border); flex: none;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      margin: 10px 16px 4px; padding: 4px; border-radius: 9999px;
+      background-color: var(--bg-recessed); border: 1px solid var(--surface-border); flex: none;
     }
     .editor-settings-nav button {
-      height: 36px; padding: 0 14px; border: 0; border-radius: 9999px; background: transparent;
-      color: var(--text-muted); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      height: 32px; padding: 0 8px; border: 0; border-radius: 9999px; background: transparent;
+      color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease; text-align: center;
     }
-    .editor-settings-nav button:hover { color: var(--text-main); background-color: var(--bg-recessed); }
+    .editor-settings-nav button:hover { color: var(--text-main); }
     .editor-settings-nav button[aria-selected=true] { background-color: var(--accent); color: var(--accent-ink); }
 
-    .editor-settings-scroll { flex: 1 !important; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 20px; }
-    .editor-settings-panel { min-width: 0; padding: 6px 0 18px; }
-    .clip-card-section {
-      border: 0; border-bottom: 1px solid var(--surface-border); padding: 14px 0;
-      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    .editor-settings-scroll { flex: 1 !important; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 16px; background-color: var(--bg-canvas); }
+    .editor-settings-panel { min-width: 0; padding: 0 0 10px; display: flex; flex-direction: column; gap: 10px; }
+    .editor-settings-panel[hidden] { display: none; }
+    .clip-card-section,
+    .clip-opts-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px; min-width: 0;
     }
-    .editor-settings-panel > .clip-card-section:last-child { border-bottom: 0; }
     .clip-section-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .clip-section-title { font-size: 13.5px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 7px; }
-    .clip-section-title svg { width: 15px; height: 15px; color: var(--accent); }
-    .clip-field-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .clip-section-title { font-size: 12.5px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 6px; margin: 0; }
+    .clip-section-title svg { width: 14px; height: 14px; color: var(--accent); }
+    .clip-field-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
-    .clip-more-opts-bar { display: flex; margin: 6px 0; }
+    .editor-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+    .editor-pill-btn {
+      height: 32px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--surface-border-strong);
+      background-color: var(--bg-recessed); color: var(--text-main); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; white-space: nowrap;
+    }
+    .editor-pill-btn:hover { border-color: var(--accent); }
+    .editor-pill-btn.on { background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .hd-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hd-chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
+      border-radius: 9999px; border: 1px solid var(--surface-border-strong); background: var(--bg-recessed);
+      color: var(--text-main); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .hd-chip:hover { border-color: var(--accent); }
+    .hd-chip.on { border-color: var(--accent); background: var(--accent-soft); }
+    .hd-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 9px; font-weight: 900; border: 1px solid rgba(128, 128, 128, 0.25); }
+    .vo-pending-bar {
+      display: flex; flex-direction: column; gap: 5px; padding: 8px 10px;
+      border-radius: 10px; background: var(--bg-recessed); border: 1px solid var(--surface-border);
+    }
+    .vo-pending-bar[hidden] { display: none; }
+    .vo-pending-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-main); }
+    .vo-pending-track { position: relative; height: 4px; border-radius: 9999px; background: var(--surface-border-strong); overflow: hidden; }
+    .vo-pending-track i {
+      position: absolute; top: 0; bottom: 0; left: -35%; width: 35%; border-radius: 9999px;
+      background: var(--accent); animation: voSlide 1.15s ease-in-out infinite;
+    }
+    @keyframes voSlide { 0% { left: -35%; } 100% { left: 100%; } }
+    .moment-transcript-box {
+      padding: 9px 11px; border-radius: 11px; background-color: var(--bg-recessed);
+      border: 1px solid var(--surface-border); font-size: 12px; line-height: 1.45; color: var(--text-main);
+      max-height: 84px; overflow-y: auto;
+    }
+
+    .clip-more-opts-bar { display: flex; margin: 2px 0; }
     .clip-more-opts-btn {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
-      padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--surface-border-strong);
-      background-color: var(--bg-recessed); color: var(--text-main); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+      padding: 5px 11px; border-radius: 9999px; border: 1px solid var(--surface-border-strong);
+      background-color: var(--bg-surface); color: var(--text-main); cursor: pointer;
     }
     .clip-more-opts-btn.active { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .clip-more-opts-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--smooth); }
     .clip-more-opts-drawer.open { grid-template-rows: 1fr; }
     .clip-more-opts-drawer-inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 180ms ease; }
     .clip-more-opts-drawer.open .clip-more-opts-drawer-inner { opacity: 1; }
-    .clip-opts-card {
-      border-bottom: 1px solid var(--surface-border); padding: 14px 0;
-      display: flex; flex-direction: column; gap: 12px; min-width: 0;
-    }
 
-    .vo-mode-pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; background-color: var(--bg-recessed); color: var(--text-muted); }
+    .vo-mode-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; background-color: var(--bg-recessed); color: var(--text-muted); }
     .vo-mode-pill.active { background-color: var(--card-purple); color: var(--pastel-ink); }
     .vo-actor-test-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .vo-test-hint { font-size: 11.5px; color: var(--text-muted); }
-    .vo-script-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .vo-test-hint { font-size: 11px; color: var(--text-muted); }
+    .vo-script-wrap { display: flex; flex-direction: column; gap: 5px; }
     .vo-script-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .vo-script-label { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
-    .vo-action-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .vo-script-label { font-size: 12px; font-weight: 700; color: var(--text-main); }
+    .vo-action-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
     .vo-act-btn.playing { background-color: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important; }
-    .vo-cnt-hint { color: var(--text-muted); font-size: 11.5px; font-weight: 600; }
-    .vo-cnt-warn, .vo-cnt-short, .vo-cnt-ok { padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 800; }
+    .vo-cnt-hint { color: var(--text-muted); font-size: 11px; font-weight: 600; }
+    .vo-cnt-warn, .vo-cnt-short, .vo-cnt-ok { padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 800; }
     .vo-cnt-warn { color: #7F1D1D; background-color: var(--card-pink); }
     .vo-cnt-short { color: var(--pastel-ink); background-color: var(--card-yellow); }
     .vo-cnt-ok { color: var(--pastel-ink); background-color: var(--card-green); }
 
     .clip-panel-footer {
-      padding: 14px 20px; display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 16px; display: flex; flex-direction: column; gap: 6px;
       border-top: 1px solid var(--surface-border); background-color: var(--bg-surface); flex: none;
     }
     .clip-panel-footer > .editor-note:empty { display: none; }
-    .editor-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .editor-actions .btn { flex: 1; min-width: 120px; height: 42px; }
-    .editor-attempt { padding-top: 10px; border-top: 1px solid var(--surface-border); }
+    .editor-foot-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+    .editor-foot-meta .editor-note { font-size: 11px; margin: 0; }
+    .editor-foot-meta .btn.xs { height: 22px; padding: 0 7px; font-size: 11px; }
+    .editor-actions { display: flex; gap: 8px; }
+    .editor-actions .btn { flex: 1; min-width: 110px; height: 38px; font-size: 13px; }
+    .editor-attempt { padding-top: 6px; border-top: 1px solid var(--surface-border); display: flex; flex-direction: column; gap: 4px; }
+    .editor-attempt[hidden] { display: none; }
+    .editor-attempt .editor-note { font-size: 11px; margin: 0; }
 
     .editor-output-viewport { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
     .editor-output { position: absolute; overflow: hidden; background: #111111; border-radius: 14px; }
@@ -5440,29 +5522,38 @@
     }
     function procDrawerHtml(j) {
       if (!j || !S.openProcInfo?.has(j.id)) return "";
-      const phase = String(j.progress_detail?.phase || j.stage || "").toLowerCase();
-      const blocks = Number(j.blocks || 0), doneBlocks = Number(j.done_blocks || 0);
+      const editing = !["queued", "running"].includes(j.status)
+        ? (j.clips || []).flatMap(c => [c.attempt, c.source_attempt]).find(attemptBusy)
+        : null;
+      const rawDetail = editing?.progress || j.progress_detail || {};
+      const activeView = progressView(rawDetail, editing ? { ...j, ...editing } : { ...j });
+      const stageText = editing ? activeView.label : (j.progress_detail?.phase || j.stage || "Working");
+      if (editing) {
+        return `<div class="proc-drawer" data-proc-drawer>
+          <div class="proc-stats">
+            <span><span class="working" style="margin-right:6px"><i></i></span><b>${esc(stageText)}</b></span>
+            <span>${editing.kind === "source" ? "Preparing clean preview" : "Rendering updated clip"}</span>
+          </div>
+        </div>`;
+      }
+      const phase = String(rawDetail.phase || j.stage || "").toLowerCase();
       const clips = j.clips || [], counts = j.counts || {};
+      const readyCount = Number(counts.ready || 0);
       const stepIdx = /clip|finish|render|edit|prepare source|refin/.test(phase) ? 3
         : /find|moment|select|\bai\b/.test(phase) ? 2
           : /transcrib|transcript|speech/.test(phase) ? 1 : 0;
       const steps = ["Audio", "Transcript", "AI Scout", "Render"].map((lbl, idx) => {
-        const cls = idx < stepIdx || (j.status === "done") ? "done" : idx === stepIdx ? "active" : "";
+        const cls = idx < stepIdx || j.status === "done" ? "done" : idx === stepIdx ? "active" : "";
         return `<span class="proc-step ${cls}"><i></i>${lbl}</span>`;
       }).join("");
-      const wordsLabel = j.word_count ? `${Number(j.word_count).toLocaleString()} words${j.transcript_from === "youtube" ? " (YT)" : ""}` : "Pending";
-      const aiLabel = blocks > 1 ? `Chunk ${Math.min(doneBlocks + (stepIdx === 2 ? 1 : 0), blocks)}/${blocks} · ${fmtK(j.ai?.tokens || 0)} tok`
-        : `${fmtK(j.ai?.tokens || 0)} tok${clips.length ? ` · ${clips.length} picked` : ""}`;
-      const clipsLabel = clips.length ? `${counts.ready || 0}/${clips.length} ready${counts.working ? ` · ${counts.working} active` : ""}` : "Waiting for AI";
-      const hb = j.progress_detail?.heartbeat ? `${Math.max(0, Math.round(Date.now() / 1000 - j.progress_detail.heartbeat))}s ago` : "";
+      const clipSummary = clips.length ? `${readyCount} of ${clips.length} clips ready` : "Selecting highlights";
+      const wordsText = j.word_count ? `${Number(j.word_count).toLocaleString()} words` : "";
+      const rightText = wordsText && stepIdx <= 2 ? wordsText : clipSummary;
       return `<div class="proc-drawer" data-proc-drawer>
         <div class="proc-steps">${steps}</div>
         <div class="proc-stats">
-          <span>Stage: <b>${esc(j.progress_detail?.phase || j.stage || "Working")}</b></span>
-          <span>Transcript: <b>${esc(wordsLabel)}</b></span>
-          <span>AI: <b>${esc(aiLabel)}</b></span>
-          <span>Clips: <b>${esc(clipsLabel)}</b></span>
-          ${hb ? `<span>Updated <b>${esc(hb)}</b></span>` : ""}
+          <span><b>${esc(stageText)}</b></span>
+          <span>${esc(rightText)}</span>
         </div>
       </div>`;
     }
@@ -5473,9 +5564,13 @@
       const meta = [who, j.uploader, j.duration ? fmt(j.duration) + " long" : "", j.clips.length ? j.clips.length + (j.clips.length === 1 ? " clip" : " clips") : "",
         j.took ? "made in " + fmt(j.took) : ""].filter(Boolean).map(esc).join(" · ");
       const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
+      const canResume = !pipeline && !busy && !!j.ai?.can_resume;
+      const canRetryAi = !pipeline && !busy && !!j.ai?.can_retry_ai;
       const header = `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3>${esc(j.title || j.source?.name)}${busy ? ` <span class="working card-working"><i></i>working</span>` : ""}</h3><p class="sub">${meta}</p></div></div>
       <div class="row" style="flex-wrap:nowrap;gap:6px">${pipeline ? `
         <button class="btn sm danger outline" data-act="canceljob" data-j="${j.id}" title="Stop processing this video" aria-label="Stop processing this video">${ic("stop")}Cancel</button>` : `
+        ${canResume ? `<button class="btn sm primary" data-act="retryjob" data-mode="resume" data-j="${j.id}" title="Resume from last saved checkpoint">${ic("play")}Resume</button>` : ""}
+        ${!canResume && canRetryAi ? `<button class="btn sm outline" data-act="retryjob" data-mode="retry_ai" data-j="${j.id}" title="Retry failed AI windows using saved transcript">${ic("bolt")}Retry AI</button>` : ""}
         ${j.clips.some(c => c.status === "done") ? `<button class="btn sm icon ghost" data-act="dlall" data-j="${j.id}" title="Download all clips of this video" aria-label="Download all clips of this video">${ic("down")}</button>` : ""}
         <button class="btn sm icon ghost" data-act="deljob" data-j="${j.id}" title="${busy ? "Wait for attempts and cleanup to finish" : "Delete"}" aria-label="Delete this video and its clips" ${busy ? "disabled" : ""}>${ic("trash")}</button>
         <label class="selck" title="Select this video and its clips"><input type="checkbox" data-sel="j:${j.id}" ${sel().has("j:" + j.id) ? "checked" : ""} ${busy ? "disabled" : ""} aria-label="Select this video"></label>`}</div></div>`;
@@ -5493,7 +5588,7 @@
       if (pctEl) { pctEl.dataset.act = "procinfo"; pctEl.dataset.j = j.id; pctEl.title = "Click for live AI & pipeline details"; }
       put($("[data-proc-drawer-host]", el), jobBusy(j) ? procDrawerHtml(j) : "");
       const noteHidden = !j.ai?.note || S.dismissedJobNotes?.has(`${j.id}|${j.ai.note}`);
-      put($("[data-job-info]", el), `${j.status === "done" && !j.clips.length ? `<p class="sub">${esc(j.stage)}</p>` : ""}${j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source?.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${!noteHidden ? `<div class="banner warn" style="margin:8px 0;padding:6px 10px 6px 12px;font-size:12px;border-radius:10px;background:var(--warn-soft);color:var(--text);display:flex;align-items:center;gap:8px">${ic("warn")}<span style="flex:1;min-width:0">${esc(j.ai.note)}</span><button type="button" class="warn-x" data-act="dismissjobai" data-j="${esc(j.id)}" aria-label="Dismiss notice">${ic("x")}</button></div>` : ""}`);
+      put($("[data-job-info]", el), `${j.status === "done" && !j.clips.length ? `<p class="sub">${esc(j.stage)}${j.ai?.can_resume ? ` <button class="btn xs primary" style="margin-left:8px" data-act="retryjob" data-mode="resume" data-j="${esc(j.id)}">Resume</button>` : ""}</p>` : ""}${j.error ? `<div class="err">${esc(j.error)}<button class="btn xs primary" style="margin-left:8px" data-act="retryjob" data-mode="resume" data-j="${esc(j.id)}">Resume checkpoint</button><button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source?.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${!noteHidden ? `<div class="banner warn" style="margin:8px 0;padding:6px 10px 6px 12px;font-size:12px;border-radius:10px;background:var(--warn-soft);color:var(--text);display:flex;align-items:center;gap:8px">${ic("warn")}<span style="flex:1;min-width:0">${esc(j.ai.note)}</span>${j.ai?.can_retry_ai ? `<button type="button" class="btn xs outline" data-act="retryjob" data-mode="retry_ai" data-j="${esc(j.id)}">Retry AI</button>` : ""}<button type="button" class="warn-x" data-act="dismissjobai" data-j="${esc(j.id)}" aria-label="Dismiss notice">${ic("x")}</button></div>` : ""}`);
       syncRows($("[data-job-clips]", el), j.clips || [], c => c.id, () => { const card = document.createElement("article"); card.className = "clip"; return card; }, (card, c) => {
         put(card, clipHtml(j, c, true)); card.classList.toggle("picked", sel().has(`c:${j.id}:${c.id}`));
         const busy = clipBusy(c), select = $("[data-clip-select]", card); if (select) { select.hidden = busy; $("input", select).disabled = busy; }
@@ -6413,7 +6508,7 @@
     function seedClipDraft(jid, c, generation = 0) {
       const vo = c.voiceover || {};
       return {
-        key: clipKey(jid, c.id), baseRevision: artifactRevision(c), generation, dirty: false,
+        key: clipKey(jid, c.id), baseRevision: artifactRevision(c), generation, voGeneration: generation, dirty: false,
         hook: c.hook || "", style: c.style || "bounce", layout: c.layout || "blur", start: String(c.start ?? 0), end: String(c.end ?? 0),
         title: c.title || "", description: c.description || "", voMode: vo.enabled ? vo.mode || "mute" : "orig",
         voVoice: vo.voice || "en-US-AndrewNeural", voRate: vo.rate || "+0%", voScript: vo.script || "", moreOptsOpen: false,
@@ -6426,7 +6521,7 @@
     }
     function editorToken() {
       const key = editorKey(), draft = CLIP_DRAFTS[key];
-      return { key, jid: D.jid, cid: D.cid, modal: D.generation, generation: draft?.generation };
+      return { key, jid: D.jid, cid: D.cid, modal: D.generation, generation: draft?.generation, voGeneration: draft?.voGeneration ?? draft?.generation };
     }
     function editorCurrent(token, checkDraft = true) {
       return !!token && editorKey() === token.key && D.generation === token.modal && !!$("#clipdlg")?.open &&
@@ -6519,7 +6614,7 @@
     function saveClipDraft() {
       const key = editorKey(), c = jobOf(D.jid)?.clips.find(c => c.id === D.cid);
       if (!key || !c) return;
-      const draft = CLIP_DRAFTS[key] ||= seedClipDraft(D.jid, c), before = draftSettingsKey(draft);
+      const draft = CLIP_DRAFTS[key] ||= seedClipDraft(D.jid, c), before = draftSettingsKey(draft), beforeVo = draft.voScript;
       for (const field of ["hook", "style", "layout", "start", "end", "title", "description"]) {
         const el = $(`#clipdlg [data-f='${field}']`); if (el) draft[field] = el.value;
       }
@@ -6527,9 +6622,11 @@
         const el = $(`#clipdlg [data-vo='${field}']`); if (el) draft[name] = el.value;
       }
       draft.moreOptsOpen = $("#clip_more_opts_panel")?.classList.contains("open") ?? draft.moreOptsOpen;
+      if (beforeVo !== draft.voScript) draft.voGeneration = (draft.voGeneration ?? draft.generation ?? 0) + 1;
       if (before !== draftSettingsKey(draft)) { draft.generation++; draft.dirty = true; }
       setText($("#framing_summary"), `${draft.visual?.framing?.mode === "manual" ? draft.visual.framing.ratio + " manual" : LAYOUT_SHORT[draft.layout] || draft.layout} · ${Number(draft.start).toFixed(1)}s - ${Number(draft.end).toFixed(1)}s`);
       setText($("#dlg_dur_badge"), `${fmt(Number(draft.end) - Number(draft.start))} clip`);
+      updateTrimUI(draft);
       const invalidHook = draft.hook !== (c.hook || "") && Array.from(draft.hook).length > 60;
       $("#clip_hook")?.setAttribute("aria-invalid", String(invalidHook));
       setText($("#headline_count"), `${Array.from(draft.hook).length} characters${Array.from(c.hook || "").length > 60 && draft.hook === c.hook ? "; longer saved headline preserved" : " / 60"}`);
@@ -6654,7 +6751,27 @@
             <div class="clip-stage-video-box"><video id="rendered_preview_video" controls playsinline preload="metadata"></video></div>
             <figcaption id="rendered_preview_label">Draft preview · video, captions and audio</figcaption>
           </figure>
-          <p class="editor-note" id="editor_source_status" role="status" aria-live="polite">Preparing a clean source; the saved MP4 stays available.</p>
+          <div class="clip-timeline" id="clip_timeline">
+            <div class="tl-head">
+              <span class="tl-time" id="tl_start_lbl">0:00</span>
+              <span class="tl-head-meta">
+                <span id="tl_dur_lbl">${(curEnd - curStart).toFixed(1)}s</span>
+                <button type="button" class="btn xs outline" id="tl_reset_btn" data-act="resettrim" hidden style="height:22px;padding:0 7px;font-size:10.5px">Reset trim</button>
+                <button type="button" class="btn tl-apply-btn" id="tl_apply_btn" data-act="remake" hidden>Apply trim</button>
+              </span>
+              <span class="tl-time" id="tl_end_lbl">${fmt(curEnd - curStart)}</span>
+            </div>
+            <div class="tl-track" id="tl_track" role="group" aria-label="Drag left and right handles to trim clip">
+              <div class="tl-dim left" id="tl_dim_left" style="width:0%"></div>
+              <div class="tl-dim right" id="tl_dim_right" style="width:0%"></div>
+              <div class="tl-window" id="tl_window" style="left:0%;width:100%">
+                <button type="button" class="tl-handle left" id="trim_handle_start" data-trim-handle="start" aria-label="Drag to trim clip start"></button>
+                <button type="button" class="tl-handle right" id="trim_handle_end" data-trim-handle="end" aria-label="Drag to trim clip end"></button>
+              </div>
+              <div class="tl-playhead" id="tl_playhead" hidden></div>
+            </div>
+          </div>
+          <p class="editor-note" id="editor_source_status" role="status" aria-live="polite">Preparing live edit source; saved MP4 stays ready.</p>
           <div class="clip-stage-actions">
             <button type="button" class="btn sm outline" id="editor_source_cancel" data-act="cancelsource" hidden>Cancel source preparation</button>
             <button type="button" class="btn sm outline" id="editor_source_retry" data-act="retryeditor" hidden>Retry clean source</button>
@@ -6667,179 +6784,233 @@
         </div>
 
         <div class="clip-panel-col panel">
-          <section class="clip-card-section" style="margin-bottom:4px">
-            <div class="clip-section-title-row">
-              <div class="clip-section-title">${ic("video")}Headline</div>
-              <span class="sub" id="headline_count" style="font-size:11px"></span>
-            </div>
-            <div class="clip-field-group">
-              <label class="f" for="clip_hook">Headline text</label>
-              <input id="clip_hook" data-f="hook" value="${esc(curHook)}" maxlength="${Math.max(60, String(c.hook || "").length)}" aria-describedby="headline_text_help headline_count" placeholder="A short hook for this clip">
-              <p class="editor-note" id="headline_text_help">New text: up to 60 characters. Longer saved text is retained when only its appearance changes.</p>
-            </div>
-          </section>
-
-          <div class="clip-more-opts-bar">
-            <button type="button" class="clip-more-opts-btn ${draft?.moreOptsOpen ? 'active' : ''}" data-act="toggle_more_opts" id="more_opts_toggle_btn" aria-controls="clip_more_opts_panel" aria-expanded="${!!draft.moreOptsOpen}">
-              ${ic("sliders")}<span class="lbl">${draft?.moreOptsOpen ? 'Hide visual & timing options' : 'Visual & timing options'}</span>${ic("caret")}
-            </button>
+          <div class="editor-settings-nav" role="tablist" aria-label="Clip settings">
+            <button type="button" id="editor_tab_appearance" role="tab" data-act="editortab" data-editor-tab="appearance" aria-controls="editor_panel_appearance" aria-selected="true" tabindex="0">Style</button>
+            <button type="button" id="editor_tab_framing" role="tab" data-act="editortab" data-editor-tab="framing" aria-controls="editor_panel_framing" aria-selected="false" tabindex="-1">Frame &amp; Trim</button>
+            <button type="button" id="editor_tab_audio" role="tab" data-act="editortab" data-editor-tab="audio" aria-controls="editor_panel_audio" aria-selected="false" tabindex="-1">Audio</button>
+            <button type="button" id="editor_tab_details" role="tab" data-act="editortab" data-editor-tab="details" aria-controls="editor_panel_details" aria-selected="false" tabindex="-1">Details</button>
           </div>
-
-          <div class="clip-more-opts-drawer ${draft?.moreOptsOpen ? 'open' : ''}" id="clip_more_opts_panel" aria-hidden="${!draft.moreOptsOpen}" ${draft.moreOptsOpen ? "" : "inert"}>
-            <div class="clip-more-opts-drawer-inner">
+          <div class="editor-settings-scroll">
+            <section class="editor-settings-panel" id="editor_panel_appearance" data-editor-panel="appearance" role="tabpanel" aria-labelledby="editor_tab_appearance">
+              <section class="clip-card-section">
+                <div class="clip-section-title-row">
+                  <div class="clip-section-title">${ic("video")}Hook Headline</div>
+                  <span class="sub" id="headline_count" style="font-size:11px"></span>
+                </div>
+                <div class="clip-field-group">
+                  <label class="f" for="clip_hook">Headline text</label>
+                  <input id="clip_hook" data-f="hook" value="${esc(curHook)}" maxlength="${Math.max(60, String(c.hook || "").length)}" aria-describedby="headline_text_help headline_count" placeholder="Short attention hook">
+                  <p class="editor-note" id="headline_text_help">Keep it short (up to 60 characters).</p>
+                </div>
+                <div class="hd-presets" id="headline_design_presets" role="group" aria-label="Headline design style">
+                  <button type="button" class="hd-chip" data-act="headlinedesign" data-hd="paper"><span class="hd-swatch" style="background:#FFFFFF;color:#0E1014">A</span>Paper</button>
+                  <button type="button" class="hd-chip" data-act="headlinedesign" data-hd="midnight"><span class="hd-swatch" style="background:#111111;color:#FFFFFF">A</span>Midnight</button>
+                  <button type="button" class="hd-chip" data-act="headlinedesign" data-hd="accent"><span class="hd-swatch" style="background:var(--accent);color:var(--accent-ink)">A</span>Accent</button>
+                  <button type="button" class="hd-chip" data-act="headlinedesign" data-hd="glass"><span class="hd-swatch" style="background:rgba(17,17,17,0.65);color:#FFFFFF">A</span>Glass</button>
+                  <button type="button" class="hd-chip" data-act="headlinedesign" data-hd="clean"><span class="hd-swatch" style="background:transparent;color:var(--text-main)">A</span>Minimal</button>
+                </div>
+              </section>
               <section class="clip-opts-card">
-                <fieldset class="editor-fieldset" id="headline_style_controls" ${fonts.length ? "" : "disabled"}><legend>Headline appearance</legend>
+                <fieldset class="editor-fieldset" id="headline_style_controls" ${fonts.length ? "" : "disabled"}><legend>Headline style</legend>
                   <div class="visual-grid">
-                    <label class="f" for="headline_font">Bundled font<select id="headline_font" data-visual="font">${fonts.length ? fonts.map(f => `<option value="${esc(f.id)}" ${head.font === f.id ? "selected" : ""}>${esc(f.label)}</option>`).join("") : `<option value="${esc(head.font)}">Loading available fonts</option>`}</select></label>
-                    <label class="f" for="headline_size">Reference size<input id="headline_size" type="number" min="1" max="1080" step="1" value="${head.size}" data-visual="size" aria-describedby="headline_size_help"></label>
-                    <label class="f" for="headline_color">Text color (RGB)<input id="headline_color" type="color" value="${esc(head.color)}" data-visual="color"></label>
-                    <label class="f" for="headline_width">Box width (%)<input id="headline_width" type="number" min="0.1" max="100" step="0.1" value="${(head.width * 100).toFixed(1)}" data-visual="width"></label>
+                    <label class="f" for="headline_font">Font<select id="headline_font" data-visual="font">${fonts.length ? fonts.map(f => `<option value="${esc(f.id)}" ${head.font === f.id ? "selected" : ""}>${esc(f.label)}</option>`).join("") : `<option value="${esc(head.font)}">Loading fonts</option>`}</select></label>
+                    <label class="f" for="headline_size">Size<input id="headline_size" type="number" min="1" max="1080" step="1" value="${head.size}" data-visual="size" aria-describedby="headline_size_help"></label>
+                    <label class="f" for="headline_color">Text color<input id="headline_color" type="color" value="${esc(head.color)}" data-visual="color"></label>
+                    <label class="f" for="headline_background_color">Pill color<input id="headline_background_color" type="color" data-visual="background_color" value="${esc(head.background?.color || "#FFFFFF")}"></label>
                   </div>
-                  <p class="editor-note" id="headline_size_help">Renderer reference units at a 1080-pixel short edge, not browser pixels.</p>
-                  <label class="ck" for="headline_background_on"><input id="headline_background_on" type="checkbox" data-visual="background_on" ${head.background === null ? "" : "checked"}>Text background</label>
-                  <div class="visual-grid">
-                    <label class="f" for="headline_background_color">Background color (RGB)<input id="headline_background_color" type="color" data-visual="background_color" value="${esc(head.background?.color || "#FFFFFF")}"></label>
-                    <label class="f" for="headline_background_opacity">Background opacity (%)<input id="headline_background_opacity" type="number" min="0" max="100" step="1" data-visual="background_opacity" value="${(100 * (head.background?.opacity ?? 1)).toFixed(0)}"></label>
-                  </div>
-                  <div class="visual-grid">
-                    <label class="f" for="headline_x">Headline center X (%)<input id="headline_x" type="number" min="0" max="100" step="0.1" data-visual="x" value="${((head.position?.x ?? 0.5) * 100).toFixed(1)}"></label>
-                    <label class="f" for="headline_y">Headline center Y (%)<input id="headline_y" type="number" min="0" max="100" step="0.1" data-visual="y" value="${((head.position?.y ?? 0.15625) * 100).toFixed(1)}"></label>
-                  </div>
-                  <p class="editor-note" id="headline_position_help">Drag the bitmap in Clean visual, use arrow keys (Shift for larger steps), or enter X/Y. The full padded bitmap stays within the output picture.</p>
-                  <div class="row"><button class="btn xs outline" type="button" data-act="headline_auto">Automatic position</button><button class="btn xs outline" type="button" data-act="headline_defaults">Default headline style</button></div>
+                  <p class="editor-note" id="headline_size_help">Size scales cleanly to the output canvas.</p>
                 </fieldset>
                 <p class="editor-note" id="headline_warnings"></p>
               </section>
-              <section class="clip-opts-card">
-                <fieldset class="editor-fieldset" id="framing_controls" ${media.source?.width ? "" : "disabled"}><legend>Source crop & output</legend>
-                  <div class="visual-grid">
-                    <label class="f" for="frame_mode">Framing mode<select id="frame_mode" data-framing="mode">${opts({ legacy: "Saved legacy layout", manual: "Manual crop / ratio" }, framing.mode)}</select></label>
-                    <label class="f" for="frame_ratio">Output ratio<select id="frame_ratio" data-framing="ratio">${opts({ "9:16": "9:16 portrait", "1:1": "1:1 square", "16:9": "16:9 landscape", source: "Source ratio" }, framing.ratio)}</select></label>
-                    <label class="f" for="frame_fit">Fit selected source<select id="frame_fit" data-framing="fit">${opts({ crop: "Crop to ratio", contain: "Contain with blurred fill" }, framing.fit)}</select></label>
+              <section class="clip-card-section">
+                <div class="clip-section-title-row">
+                  <h3 class="clip-section-title">${ic("bolt")}Captions</h3>
+                </div>
+                <div class="editor-pills" id="editor_style_pills" role="group" aria-label="Caption style">
+                  ${Object.entries(S.status.styles || {}).map(([k, lbl]) => `<button type="button" class="editor-pill-btn ${curStyle === k ? "on" : ""}" data-act="stylepreset" data-style="${esc(k)}">${esc(lbl)}</button>`).join("")}
+                </div>
+                <label class="f" for="clip_caption_style" hidden><span>Caption style</span>
+                  <select id="clip_caption_style" data-f="style">${opts(S.status.styles, curStyle)}</select>
+                </label>
+              </section>
+              <div class="clip-more-opts-bar">
+                <button type="button" class="clip-more-opts-btn ${draft?.moreOptsOpen ? 'active' : ''}" data-act="toggle_more_opts" id="more_opts_toggle_btn" aria-controls="clip_more_opts_panel" aria-expanded="${!!draft.moreOptsOpen}">
+                  ${ic("sliders")}<span class="lbl">${draft?.moreOptsOpen ? 'Hide placement options' : 'Placement options'}</span>${ic("caret")}
+                </button>
+              </div>
+              <div class="clip-more-opts-drawer ${draft?.moreOptsOpen ? 'open' : ''}" id="clip_more_opts_panel" aria-hidden="${!draft.moreOptsOpen}" ${draft.moreOptsOpen ? "" : "inert"}>
+                <div class="clip-more-opts-drawer-inner">
+                  <div class="clip-opts-card">
+                    <label class="ck" for="headline_background_on"><input id="headline_background_on" type="checkbox" data-visual="background_on" ${head.background === null ? "" : "checked"}>Pill background</label>
+                    <div class="visual-grid">
+                      <label class="f" for="headline_x">Horizontal (%)<input id="headline_x" type="number" min="0" max="100" step="0.1" data-visual="x" value="${((head.position?.x ?? 0.5) * 100).toFixed(1)}"></label>
+                      <label class="f" for="headline_y">Vertical (%)<input id="headline_y" type="number" min="0" max="100" step="0.1" data-visual="y" value="${((head.position?.y ?? 0.15625) * 100).toFixed(1)}"></label>
+                      <label class="f" for="headline_width">Box width (%)<input id="headline_width" type="number" min="0.1" max="100" step="0.1" value="${(head.width * 100).toFixed(1)}" data-visual="width"></label>
+                      <label class="f" for="headline_background_opacity">Opacity (%)<input id="headline_background_opacity" type="number" min="0" max="100" step="1" data-visual="background_opacity" value="${(100 * (head.background?.opacity ?? 1)).toFixed(0)}"></label>
+                    </div>
+                    <p class="editor-note" id="headline_position_help">Drag the headline directly in Visual preview, or adjust X/Y here.</p>
+                    <div class="row"><button class="btn xs outline" type="button" data-act="headline_auto">Center automatically</button><button class="btn xs outline" type="button" data-act="headline_defaults">Reset style</button></div>
                   </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="editor-settings-panel" id="editor_panel_framing" data-editor-panel="framing" role="tabpanel" aria-labelledby="editor_tab_framing" hidden>
+              <section class="clip-opts-card">
+                <div class="clip-section-title-row">
+                  <h3 class="clip-section-title">${ic("crop")}Aspect Ratio &amp; Crop</h3>
+                  <button class="btn xs outline" type="button" data-act="crop_reset">Reset crop</button>
+                </div>
+                <div class="editor-pills" id="editor_ratio_pills" role="group" aria-label="Output ratio">
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.ratio === "9:16" ? "on" : ""}" data-act="framepreset" data-ratio="9:16">9:16</button>
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.ratio === "1:1" ? "on" : ""}" data-act="framepreset" data-ratio="1:1">1:1</button>
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.ratio === "16:9" ? "on" : ""}" data-act="framepreset" data-ratio="16:9">16:9</button>
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.ratio === "source" ? "on" : ""}" data-act="framepreset" data-ratio="source">Original</button>
+                </div>
+                <div class="editor-pills" id="editor_fit_pills" role="group" aria-label="Framing fill">
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.fit === "crop" ? "on" : (framing.mode !== "manual" && curLayout === "fill" ? "on" : "")}" data-act="fitpreset" data-fit="crop">Crop &amp; Fill</button>
+                  <button type="button" class="editor-pill-btn ${framing.mode === "manual" && framing.fit === "contain" ? "on" : (framing.mode !== "manual" && curLayout === "blur" ? "on" : "")}" data-act="fitpreset" data-fit="contain">Blur Fill</button>
+                  <button type="button" class="editor-pill-btn ${framing.mode !== "manual" && curLayout === "zoom" ? "on" : ""}" data-act="fitpreset" data-fit="zoom">Auto Zoom</button>
+                </div>
+                <fieldset class="editor-fieldset" id="framing_controls" ${media.source?.width ? "" : "disabled"}>
                   <div class="crop-viewport" id="crop_source_viewport"><video id="crop_source_video" muted playsinline preload="metadata" aria-label="Full clean source for crop selection"></video>
                     <div class="crop-roi" id="crop_roi" tabindex="0" role="group" aria-label="Move source crop" aria-describedby="crop_help">
                       ${["nw", "ne", "sw", "se"].map(corner => `<button type="button" class="crop-handle" data-corner="${corner}" aria-label="Resize crop ${{ nw: "top left", ne: "top right", sw: "bottom left", se: "bottom right" }[corner]}" aria-describedby="crop_help"></button>`).join("")}
                     </div>
                   </div>
-                  <div class="visual-grid">
-                    ${[["x", "X"], ["y", "Y"], ["width", "width"], ["height", "height"]].map(([name, label]) => `<label class="f" for="crop_${name}">Source crop ${label} (%)<input id="crop_${name}" type="number" min="${name === "width" || name === "height" ? "0.1" : "0"}" max="100" step="0.1" data-framing="${name}" value="${((framing.roi?.[name] ?? (name === "x" || name === "y" ? 0 : 1)) * 100).toFixed(1)}"></label>`).join("")}
-                  </div>
-                  <p class="editor-note" id="crop_help">Move or resize the source ROI using its handles, arrows, or numeric fields. Choosing a ratio explicitly enables manual framing; saved blur, zoom and crop remain unchanged in legacy mode.</p>
-                  <div class="row"><button class="btn xs outline" type="button" data-act="crop_reset">Reset source crop</button><button class="btn xs outline" type="button" data-act="framing_legacy">Restore legacy layout</button></div>
+                  <p class="editor-note" id="crop_help">Drag the box or white corners directly to crop any subject.</p>
+                  <details class="editor-precise">
+                    <summary>Fine crop &amp; legacy options</summary>
+                    <div class="visual-grid" style="margin-top:8px">
+                      <label class="f" for="frame_mode">Mode<select id="frame_mode" data-framing="mode">${opts({ legacy: "Automatic layout", manual: "Manual crop / ratio" }, framing.mode)}</select></label>
+                      <label class="f" for="frame_ratio">Ratio<select id="frame_ratio" data-framing="ratio">${opts({ "9:16": "9:16 portrait", "1:1": "1:1 square", "16:9": "16:9 landscape", source: "Source ratio" }, framing.ratio)}</select></label>
+                      <label class="f" for="frame_fit">Fit<select id="frame_fit" data-framing="fit">${opts({ crop: "Crop to ratio", contain: "Blur bars fill" }, framing.fit)}</select></label>
+                      <label class="f" for="clip_layout"><span>Auto style</span><select id="clip_layout" data-f="layout">${opts(S.status.layouts, curLayout)}</select></label>
+                      ${[["x", "X"], ["y", "Y"], ["width", "Width"], ["height", "Height"]].map(([name, label]) => `<label class="f" for="crop_${name}">${label} (%)<input id="crop_${name}" type="number" min="${name === "width" || name === "height" ? "0.1" : "0"}" max="100" step="0.1" data-framing="${name}" value="${((framing.roi?.[name] ?? (name === "x" || name === "y" ? 0 : 1)) * 100).toFixed(1)}"></label>`).join("")}
+                    </div>
+                    <div class="row" style="margin-top:8px"><button class="btn xs outline" type="button" data-act="framing_legacy">Restore automatic framing</button></div>
+                  </details>
                 </fieldset>
-                <p class="editor-note" id="frame_dimensions">Resolving output dimensions.</p><p class="editor-note" id="framing_warnings"></p>
+                <p class="editor-note" id="frame_dimensions">Preparing live preview dimensions…</p><p class="editor-note" id="framing_warnings"></p>
+                <p class="editor-note" id="framing_summary" hidden></p>
               </section>
-              <div class="clip-opts-card">
-                <div class="two">
-                    <label class="f" for="clip_caption_style"><span>Caption style</span>
-                    <select id="clip_caption_style" data-f="style">${opts(S.status.styles, curStyle)}</select>
-                  </label>
-                    <label class="f" for="clip_layout"><span>Automatic layout</span>
-                    <select id="clip_layout" data-f="layout">${opts(S.status.layouts, curLayout)}</select>
-                  </label>
+              <section class="clip-opts-card">
+                <div class="clip-section-title-row">
+                  <h3 class="clip-section-title">${ic("scissors")}Trim Range</h3>
+                  <span class="sub" id="trim_bounds_label" style="font-size:11px">Clip bounds</span>
                 </div>
+                <p class="editor-note">Drag the left/right handles below the preview player, or fine-tune seconds:</p>
                 <div class="two">
-                  <label class="f"><span>Start (seconds)</span>
+                  <label class="f"><span>Start (sec)</span>
                     <input id="clip_start" data-f="start" type="number" min="0" step="0.1" value="${curStart}">
                   </label>
-                  <label class="f"><span>End (seconds)</span>
+                  <label class="f"><span>End (sec)</span>
                     <input id="clip_end" data-f="end" type="number" min="0" step="0.1" value="${curEnd}">
                   </label>
                 </div>
-              </div>
-              <p class="editor-note" id="framing_summary"></p>
-            </div>
+              </section>
+            </section>
+
+            <section class="editor-settings-panel" id="editor_panel_audio" data-editor-panel="audio" role="tabpanel" aria-labelledby="editor_tab_audio" hidden>
+              <section class="clip-card-section">
+                <div class="clip-section-title-row">
+                  <div class="clip-section-title">${ic("bolt")}Clip Moment Script</div>
+                  <span class="sub" id="vo_moment_count" style="font-size:11px">Trimmed span</span>
+                </div>
+                <div class="moment-transcript-box" id="vo_moment_text">Loading what is spoken in this trimmed clip…</div>
+                <p class="editor-note">Voiceover suggestions and enhancements read strictly this clip moment and auto-fit its trimmed length.</p>
+              </section>
+              <section class="clip-card-section audio-studio-section">
+                <div class="clip-section-title-row">
+                  <div class="clip-section-title">${ic("waveform")}Audio</div>
+                  <span class="vo-mode-pill ${isVo ? 'active' : ''}" id="vo_status_badge">${!isVo ? 'Original Audio' : (voMode === 'duck' ? 'Voiceover + Ambience' : 'Voiceover Only')}</span>
+                </div>
+                <div class="clip-field-group">
+                  <label class="f"><span>Audio Track &amp; Speech Mode</span>
+                    <select data-vo="mode" id="vo_mode_sel">
+                      <option value="orig" ${!isVo ? "selected" : ""}>Original Video Audio Only</option>
+                      <option value="mute" ${isVo && voMode === "mute" ? "selected" : ""}>AI Voiceover (Mute original video sound)</option>
+                      <option value="duck" ${isVo && voMode === "duck" ? "selected" : ""}>AI Voiceover + Background Ambience (Merge / Ducked)</option>
+                    </select>
+                  </label>
+                  <div id="vo_controls" ${!isVo ? 'style="display:none"' : ""}>
+                    <div class="two">
+                      <label class="f"><span>Neural Voice Actor</span>
+                        <select data-vo="voice" id="vo_voice_sel">
+                          ${NEURAL_VOICES.map(v => `<option value="${esc(v.id)}" ${v.id === voVoice ? "selected" : ""}>${esc(v.name)} · ${esc(v.tag)}</option>`).join("")}
+                        </select>
+                      </label>
+                      <label class="f"><span>Speech Speed / Pacing</span>
+                        <select data-vo="rate" id="vo_rate_sel">
+                          <option value="-10%" ${voRate === "-10%" ? "selected" : ""}>-10% (Slower / Relaxed)</option>
+                          <option value="+0%" ${voRate === "+0%" ? "selected" : ""}>Normal Speed (Standard)</option>
+                          <option value="+10%" ${voRate === "+10%" ? "selected" : ""}>+10% (Faster / Upbeat)</option>
+                          <option value="+15%" ${voRate === "+15%" ? "selected" : ""}>+15% (Hype / Energetic)</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="vo-actor-test-row">
+                      <button class="btn xs outline" type="button" data-act="voicesample" id="vo_test_btn" title="Test selected voice actor">${ic("play")}Test Voice Actor</button>
+                      <span class="vo-test-hint">Audition tone before synthesizing</span>
+                    </div>
+                    <div class="vo-script-wrap">
+                      <div class="vo-script-header">
+                        <label for="vo_script" class="vo-script-label">Narration Script (Your Words)</label>
+                        <div id="vo_counter" class="vo-counter-badge"></div>
+                      </div>
+                      <textarea data-vo="script" id="vo_script" rows="3" placeholder="${PENDING_VO_ACTIONS[key] ? 'AI is writing your narration script…' : 'Type your narration script or use Suggest Script.'}">${esc(voScript)}</textarea>
+                    </div>
+                    <div class="vo-action-toolbar">
+                      <button class="btn sm outline vo-act-btn" type="button" data-act="vosuggest" data-jid="${j.id}" data-cid="${esc(c.id)}" title="Generate duration-matched script from clip transcript" ${PENDING_VO_ACTIONS[key] ? 'disabled' : ''}>
+                        ${PENDING_VO_ACTIONS[key]?.action === 'suggest' ? `<span class="spin"></span><span class="lbl">Writing script…</span>` : `${ic("bolt")}<span class="lbl">Suggest Script</span>`}
+                      </button>
+                      <button class="btn sm outline vo-act-btn" type="button" data-act="vopolish" data-jid="${j.id}" data-cid="${esc(c.id)}" title="Enhance and fit words cleanly to clip length" ${PENDING_VO_ACTIONS[key] ? 'disabled' : ''}>
+                        ${PENDING_VO_ACTIONS[key]?.action === 'polish' ? `<span class="spin"></span><span class="lbl">Enhancing…</span>` : `${ic("bolt")}<span class="lbl">Enhance Script</span>`}
+                      </button>
+                      <button class="btn sm outline vo-act-btn" type="button" data-act="previewclip" id="vo_preview_btn" hidden>${ic("play")}<span class="lbl">Preview</span></button>
+                    </div>
+                    <div class="vo-pending-bar" id="vo_pending_bar" ${PENDING_VO_ACTIONS[key] ? "" : "hidden"}>
+                      <div class="vo-pending-head"><span id="vo_pending_lbl">${PENDING_VO_ACTIONS[key]?.action === "polish" ? "Enhancing & fitting narration…" : "Writing narration for this clip…"}</span><span>AI</span></div>
+                      <div class="vo-pending-track"><i></i></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section class="editor-settings-panel" id="editor_panel_details" data-editor-panel="details" role="tabpanel" aria-labelledby="editor_tab_details" hidden>
+              <section class="clip-card-section">
+                <div class="clip-section-title">${ic("copy")}Clip Details</div>
+                <div class="clip-field-group">
+                  <label class="f"><span>Title</span>
+                    <input data-f="title" value="${esc(curTitle)}" placeholder="A clear title for this clip">
+                  </label>
+                  <label class="f"><span>Description &amp; Hashtags</span>
+                    <textarea data-f="description" rows="2" placeholder="Description, hashtags and links…">${esc(curDesc)}</textarea>
+                  </label>
+                </div>
+              </section>
+              ${c.reason ? `<section class="clip-card-section"><details class="editor-precise" open><summary>Selection note</summary><p class="editor-note" style="margin-top:6px">${esc(c.reason)}</p></details></section>` : ""}
+            </section>
           </div>
 
-          <section class="clip-card-section audio-studio-section">
-            <div class="clip-section-title-row">
-              <div class="clip-section-title">${ic("waveform")}Voiceover & Audio Studio</div>
-              <span class="vo-mode-pill ${isVo ? 'active' : ''}" id="vo_status_badge">${!isVo ? 'Original Audio' : (voMode === 'duck' ? 'Voiceover + Ambience' : 'Voiceover Only')}</span>
-            </div>
-
-            <div class="clip-field-group">
-              <label class="f"><span>Audio Track & Speech Mode</span>
-                <select data-vo="mode" id="vo_mode_sel">
-                  <option value="orig" ${!isVo ? "selected" : ""}>Original Video Audio Only</option>
-                  <option value="mute" ${isVo && voMode === "mute" ? "selected" : ""}>AI Voiceover (Mute original video sound)</option>
-                  <option value="duck" ${isVo && voMode === "duck" ? "selected" : ""}>AI Voiceover + Background Ambience (Merge / Ducked)</option>
-                </select>
-              </label>
-
-              <div id="vo_controls" ${!isVo ? 'style="display:none"' : ""}>
-                <div class="two">
-                  <label class="f"><span>Neural Voice Actor</span>
-                    <select data-vo="voice" id="vo_voice_sel">
-                      ${NEURAL_VOICES.map(v => `<option value="${esc(v.id)}" ${v.id === voVoice ? "selected" : ""}>${esc(v.name)} · ${esc(v.tag)}</option>`).join("")}
-                    </select>
-                  </label>
-                  <label class="f"><span>Speech Speed / Pacing</span>
-                    <select data-vo="rate" id="vo_rate_sel">
-                      <option value="-10%" ${voRate === "-10%" ? "selected" : ""}>-10% (Slower / Relaxed)</option>
-                      <option value="+0%" ${voRate === "+0%" ? "selected" : ""}>Normal Speed (Standard)</option>
-                      <option value="+10%" ${voRate === "+10%" ? "selected" : ""}>+10% (Faster / Upbeat)</option>
-                      <option value="+15%" ${voRate === "+15%" ? "selected" : ""}>+15% (Hype / Energetic)</option>
-                    </select>
-                  </label>
-                </div>
-
-                <div class="vo-actor-test-row">
-                  <button class="btn xs outline" type="button" data-act="voicesample" id="vo_test_btn" title="Test selected voice actor">
-                    ${ic("play")}Test Voice Actor
-                  </button>
-                  <span class="vo-test-hint">Audition tone before synthesizing</span>
-                </div>
-
-                <div class="vo-script-wrap">
-                  <div class="vo-script-header">
-                    <label for="vo_script" class="vo-script-label">Narration Script (Your Words)</label>
-                    <div id="vo_counter" class="vo-counter-badge"></div>
-                  </div>
-                  <textarea data-vo="script" id="vo_script" rows="3" placeholder="${PENDING_VO_ACTIONS[key] ? 'AI is writing your narration script…' : 'Type your narration script or use Suggest Script.'}">${esc(voScript)}</textarea>
-                </div>
-
-                <div class="vo-action-toolbar">
-                  <button class="btn sm outline vo-act-btn" type="button" data-act="vosuggest" data-jid="${j.id}" data-cid="${esc(c.id)}" title="Generate duration-matched script from clip transcript" ${PENDING_VO_ACTIONS[key] ? 'disabled' : ''}>
-                    ${PENDING_VO_ACTIONS[key]?.action === 'suggest' ? `<span class="spin"></span><span class="lbl">Writing script…</span>` : `${ic("bolt")}<span class="lbl">Suggest Script</span>`}
-                  </button>
-                  <button class="btn sm outline vo-act-btn" type="button" data-act="vopolish" data-jid="${j.id}" data-cid="${esc(c.id)}" title="Enhance and expand words to match clip length" ${PENDING_VO_ACTIONS[key] ? 'disabled' : ''}>
-                    ${PENDING_VO_ACTIONS[key]?.action === 'polish' ? `<span class="spin"></span><span class="lbl">Enhancing…</span>` : `${ic("bolt")}<span class="lbl">Enhance Script</span>`}
-                  </button>
-                  <button class="btn sm outline vo-act-btn" type="button" data-act="previewclip" id="vo_preview_btn" title="Render a temporary draft preview with narration; keep the saved clip">
-                    ${ic("play")}<span class="lbl">Preview</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="clip-card-section">
-            <div class="clip-section-title">${ic("copy")}Clip Details</div>
-            <div class="clip-field-group">
-              <label class="f"><span>Title</span>
-                <input data-f="title" value="${esc(curTitle)}" placeholder="A clear title for this clip">
-              </label>
-              <label class="f"><span>Description & Hashtags</span>
-                <textarea data-f="description" rows="2" placeholder="Description, hashtags and links…">${esc(curDesc)}</textarea>
-              </label>
-            </div>
-          </section>
-
           <div class="clip-panel-footer">
-            <p class="editor-note" id="editor_dirty"></p><p class="editor-note error" id="editor_error" role="alert"></p>
-            <div class="editor-actions"><button class="btn outline" type="button" data-act="previewclip" id="clip_preview_btn">${ic("play")}Preview only</button>
+            <div class="editor-foot-meta">
+              <p class="editor-note" id="editor_dirty"></p>
+              <button class="btn ghost xs" type="button" data-act="resetdraft" data-j="${esc(jid)}" data-c="${esc(c.id)}">Restore</button>
+            </div>
+            <p class="editor-note error" id="editor_error" role="alert"></p>
+            <div class="editor-actions"><button class="btn outline" type="button" data-act="previewclip" id="clip_preview_btn">${ic("play")}Preview</button>
               <button class="btn primary" type="button" data-act="remake" id="clip_remake_btn">${ic("check")}Save changes</button></div>
-            <button class="btn ghost xs" type="button" data-act="resetdraft" data-j="${esc(jid)}" data-c="${esc(c.id)}">Restore last saved settings</button>
             <div class="editor-attempt" id="editor_attempt" hidden><p class="editor-note" id="editor_attempt_status" role="status" aria-live="polite"></p>
-              <div class="work-progress" id="editor_attempt_progress"></div><button class="btn xs outline" type="button" data-act="cancelattempt" id="editor_attempt_cancel" hidden>Cancel this attempt</button></div>
+              <div class="work-progress" id="editor_attempt_progress"></div><button class="btn xs outline" type="button" data-act="cancelattempt" id="editor_attempt_cancel" hidden>Cancel render</button></div>
           </div>
         </div>
       </div>
     </div>`;
         dlg.setAttribute("aria-labelledby", "clip_editor_title");
-        organizeEditorPanels();
-        saveClipDraft(); updateVoCount(); wireEditorVisual();
+        wireEditorTabs();
+        saveClipDraft(); updateVoCount(); wireEditorVisual(); updateVoiceActionUI();
       }
       if (D.sig !== sig) {
         const video = $("#saved_clip_video");
@@ -6856,64 +7027,9 @@
       updateEditorVisual(); updateAttemptUI();
     }
 
-    function organizeEditorPanels() {
-      const column = $("#clipdlg .clip-panel-col"), draft = CLIP_DRAFTS[editorKey()];
-      if (!column || !draft) return;
-      const headline = $("#clip_hook").closest(".clip-card-section"), appearance = $("#headline_style_controls").closest(".clip-opts-card");
-      const framing = $("#framing_controls").closest(".clip-opts-card"), audio = $("#vo_mode_sel").closest(".clip-card-section");
-      const details = $("#clipdlg [data-f='title']").closest(".clip-card-section"), timing = $("#clip_start").closest(".clip-opts-card");
-      const footer = $("#clipdlg .clip-panel-footer"), drawer = $("#clip_more_opts_panel"), drawerInner = $("#clipdlg .clip-more-opts-drawer-inner");
-      const more = $("#more_opts_toggle_btn").closest(".clip-more-opts-bar");
-      const create = (tag, name) => { const element = document.createElement(tag); element.className = name; return element; };
-      const nav = create("div", "editor-settings-nav"), scroll = create("div", "editor-settings-scroll"), panels = {};
-      nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Clip settings");
-      for (const [name, label] of [["appearance", "Appearance"], ["framing", "Framing"], ["audio", "Audio"], ["details", "Details"]]) {
-        const button = create("button", ""); button.type = "button"; button.textContent = label;
-        button.setAttribute("id", "editor_tab_" + name); button.setAttribute("role", "tab");
-        button.dataset.act = "editortab"; button.dataset.editorTab = name;
-        button.setAttribute("aria-controls", "editor_panel_" + name); nav.append(button);
-        const panel = create("section", "editor-settings-panel"); panel.setAttribute("id", "editor_panel_" + name);
-        panel.dataset.editorPanel = name; panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", "editor_tab_" + name);
-        panels[name] = panel; scroll.append(panel);
-      }
-      column.append(nav, scroll);
-      panels.appearance.append(headline, appearance); panels.framing.append(framing, timing);
-      panels.audio.append(audio); panels.details.append(details);
-      panels.framing.append($("#framing_summary"));
-      const position = $("#headline_x").closest(".visual-grid"), width = $("#headline_width").closest("label"), opacity = $("#headline_background_opacity").closest("label");
-      const background = $("#headline_background_color").closest("label"), oldColors = background.parentElement;
-      const fontGrid = $("#headline_font").closest(".visual-grid");
-      position.append(width, opacity); fontGrid.append(background); oldColors.remove();
-      const positionHelp = $("#headline_position_help"), auto = $("#clipdlg [data-act='headline_auto']");
-      for (const child of [...drawerInner.children]) child.remove();
-      const placement = create("div", "clip-opts-card"); placement.append(position, positionHelp, auto); drawerInner.append(placement);
-      const caption = $("#clip_caption_style").closest("label"), layout = $("#clip_layout").closest("label");
-      const captions = create("section", "clip-card-section"), captionTitle = create("h3", "clip-section-title"); captionTitle.textContent = "Captions";
-      captions.append(captionTitle, caption); panels.appearance.append(headline, appearance, captions, more, drawer);
-      const layoutGrid = $("#frame_mode").closest(".visual-grid"); layoutGrid.append(layout);
-      const precise = create("details", "editor-precise"), summary = create("summary", ""); summary.textContent = "Precise crop";
-      precise.append(summary, $("#crop_x").closest(".visual-grid")); $("#framing_controls").append(precise);
-      timing.querySelector(".two").remove();
-      const trimTitle = create("h3", "clip-section-title"); trimTitle.textContent = "Trim"; timing.insertBefore(trimTitle, timing.children[0] || null);
-      panels.framing.append(framing, timing); panels.audio.append(audio); panels.details.append(details);
-      const reason = $("#clipdlg .clip-dlg-reason");
-      if (reason) { const note = create("details", "editor-precise"), label = create("summary", ""); label.textContent = "Selection note"; reason.className = "editor-note"; note.append(label, reason); panels.details.append(note); }
-      for (const child of [...column.children]) child.remove();
-      column.append(nav, scroll, footer);
-      for (const [id, label] of [["headline_font", "Font"], ["headline_size", "Size"], ["headline_color", "Text color"], ["headline_background_color", "Background color"], ["headline_x", "Horizontal (%)"], ["headline_y", "Vertical (%)"], ["headline_width", "Box width (%)"], ["headline_background_opacity", "Opacity (%)"]]) {
-        const field = $("#" + id), labelNode = field.closest("label");
-        // Keep the input/select node and its listeners; only replace the label's text nodes.
-        for (const node of [...labelNode.childNodes || []]) if (node.nodeType === 3) node.remove();
-        if (typeof document.createTextNode === "function") labelNode.insertBefore(document.createTextNode(label), field);
-      }
-      setText($("#headline_text_help"), "Keep it short. New headlines can have up to 60 characters.");
-      setText($("#headline_size_help"), "Size scales with the video.");
-      setText(positionHelp, "Drag the headline in Visual preview, or use arrows and these values.");
-      setText($("#crop_help"), "Drag to move the crop. Use its corners to resize, or open Precise crop.");
-      setText($("#clipdlg .audio-studio-section .clip-section-title"), "Audio");
-      setText($("#more_opts_toggle_btn .lbl"), draft.moreOptsOpen ? "Hide placement options" : "Placement options");
-      setText($("#clip_preview_btn"), "Preview"); $("#vo_preview_btn").hidden = true;
-      $("#framing_summary").hidden = true;
+    function wireEditorTabs() {
+      const nav = $("#clipdlg .editor-settings-nav"), draft = CLIP_DRAFTS[editorKey()];
+      if (!nav || !draft) return;
       setEditorTab(draft.editorTab || "appearance");
       nav.addEventListener("keydown", event => {
         const tabs = [...nav.querySelectorAll("button")], index = tabs.indexOf(document.activeElement);
@@ -6921,6 +7037,66 @@
         if (next === null) return;
         event.preventDefault(); setEditorTab(tabs[next].dataset.editorTab, true);
       });
+    }
+    function trimBounds(draft, media, clip = jobOf(D.jid)?.clips.find(c => c.id === D.cid)) {
+      const s = Number(draft?.start || 0), e = Number(draft?.end || 0);
+      const baseLo = Number.isFinite(Number(clip?.start)) ? Number(clip.start) : s;
+      const baseHi = Number.isFinite(Number(clip?.end)) ? Number(clip.end) : e;
+      const src = media?.source;
+      const lo = Number.isFinite(src?.start) ? Math.max(Number(src.start), Math.min(baseLo, s)) : Math.min(baseLo, s);
+      const hi = Number.isFinite(src?.end) ? Math.min(Number(src.end), Math.max(baseHi, e)) : Math.max(baseHi, e);
+      return [lo, Math.max(lo + 3, hi)];
+    }
+    function updateTrimUI(draft = CLIP_DRAFTS[editorKey()]) {
+      const media = editorMedia(), clip = jobOf(D.jid)?.clips.find(c => c.id === D.cid);
+      if (!draft || !$("#clipdlg .editor-settings-nav")) return;
+      const s = Number(draft.start), e = Number(draft.end), [lo, hi] = trimBounds(draft, media, clip), span = Math.max(1, hi - lo);
+      const leftPct = Math.max(0, Math.min(100, ((s - lo) / span) * 100));
+      const rightPct = Math.max(0, Math.min(100, ((hi - e) / span) * 100));
+      const winPct = Math.max(2, 100 - leftPct - rightPct);
+      const win = $("#tl_window"), dl = $("#tl_dim_left"), dr = $("#tl_dim_right");
+      if (win) { win.style.left = leftPct.toFixed(2) + "%"; win.style.width = winPct.toFixed(2) + "%"; }
+      if (dl) dl.style.width = leftPct.toFixed(2) + "%";
+      if (dr) dr.style.width = rightPct.toFixed(2) + "%";
+      setText($("#tl_start_lbl"), fmt(Math.max(0, s - lo)));
+      setText($("#tl_end_lbl"), fmt(Math.max(0, e - lo)));
+      setText($("#tl_dur_lbl"), `${Math.max(0, e - s).toFixed(1)}s`);
+      const trimmed = !!clip && (Math.abs(s - Number(clip.start)) >= 0.05 || Math.abs(e - Number(clip.end)) >= 0.05);
+      const applyBtn = $("#tl_apply_btn"), resetBtn = $("#tl_reset_btn");
+      if (applyBtn) applyBtn.hidden = !trimmed;
+      if (resetBtn) resetBtn.hidden = !trimmed;
+      setText($("#trim_bounds_label"), `Clip ${fmt(lo)}–${fmt(hi)}`);
+      const words = Array.isArray(media?.transcript?.words) ? media.transcript.words : [];
+      const momentWords = words.filter(w => Number(w.s) >= s - 0.3 && Number(w.s) <= e + 0.3);
+      const voBox = $("#vo_moment_text");
+      if (voBox) voBox.textContent = momentWords.length ? momentWords.map(w => w.w).join(" ") : (words.length ? "No spoken words inside current trim bounds." : "Visual / non-speech clip moment.");
+      setText($("#vo_moment_count"), `${momentWords.length} words in clip`);
+    }
+    function setTrimEdge(edge, value, seek = false, refresh = true) {
+      const draft = CLIP_DRAFTS[editorKey()], media = editorMedia();
+      if (!draft || !["start", "end"].includes(edge)) return;
+      const [lo, hi] = trimBounds(draft, media);
+      let s = Number(draft.start), e = Number(draft.end), next = Math.round(Math.max(lo, Math.min(hi, Number(value))) * 10) / 10;
+      if (!Number.isFinite(next)) return;
+      if (edge === "start") s = Math.max(lo, Math.min(next, e - 3));
+      else e = Math.min(hi, Math.max(next, s + 3));
+      if (e - s > 180) { if (edge === "start") e = Math.min(hi, s + 180); else s = Math.max(lo, e - 180); }
+      const sInp = $("#clip_start"), eInp = $("#clip_end");
+      if (sInp) sInp.value = s.toFixed(1);
+      if (eInp) eInp.value = e.toFixed(1);
+      saveClipDraft(); updateVoCount();
+      if (seek && media?.source?.status === "ready") {
+        const t = editorSourceTime(media.source, edge === "start" ? s : Math.max(s, e - 0.1));
+        for (const id of ["editor_source_video", "crop_source_video", "editor_blur_video"]) { const el = $("#" + id); if (el) el.currentTime = t; }
+      }
+      if (refresh) queueEditorRefresh();
+    }
+    function ensureVisualStage() {
+      const media = editorMedia(); if (!media) return;
+      if (media.pane === "saved") {
+        media.wantsVisual = true;
+        if (media.source?.status === "ready" && cleanSourceUrl(D.jid, media.source.url)) setEditorPane("clean", false);
+      }
     }
     function setEditorTab(name, focus = false) {
       if (!["appearance", "framing", "audio", "details"].includes(name)) return;
@@ -6965,9 +7141,10 @@
         const currentClip = jobOf(token.jid)?.clips.find(c => c.id === token.cid);
         if (got.revision != null && Number(got.revision) < artifactRevision(currentClip)) return;
         media.source = got.source; media.resolved = got.visual; media.geometryKey = sourceKey; media.catalog = got.catalog;
+        if (got.transcript) media.transcript = got.transcript;
         media.sourceKey = sourceKey; media.sourceError = "";
         media.sourceAttempt = null; media.sourceCancelRequested = false;
-        loadCleanSource(); updateEditorVisual();
+        loadCleanSource(); updateTrimUI(); updateEditorVisual();
         if (["queued", "running"].includes(media.source?.status)) scheduleSourcePoll(token, seq, sourceKey);
         await refreshHeadline();
       } catch (error) {
@@ -7054,7 +7231,8 @@
         if (video.getAttribute("src") !== url) { video.setAttribute("src", url); video.dataset.editorKey = key; }
       }
       setText($("#editor_source_status"), "");
-      setEditorPane(media.pane || "saved", false);
+      setEditorPane(media.wantsVisual && !media.paneTouched ? "clean" : (media.pane || "saved"), false);
+      requestAnimationFrame(() => updateEditorVisual());
     }
     function updateSourceUI() {
       const media = editorMedia(), source = media?.source, cancel = $("#editor_source_cancel"), retry = $("#editor_source_retry"), progress = $("#editor_source_progress");
@@ -7178,36 +7356,51 @@
       for (const name of ["x", "y", "width", "height"]) { assign("crop_" + name, ((f.roi?.[name] ?? (name === "x" || name === "y" ? 0 : 1)) * 100).toFixed(1)); $("#crop_" + name).disabled = f.mode !== "manual"; }
       try { geometry = visualGeometry(draft, media); } catch (error) { setText($("#frame_dimensions"), error.message); $("#editor_headline").hidden = true; return; }
       if (!geometry?.width || !geometry?.height || !source?.width || !source?.height) return;
-      const viewport = $("#editor_output_viewport"), outer = viewport.getBoundingClientRect(), rect = containedRect(outer, geometry.width, geometry.height), output = $("#editor_output");
-      Object.assign(output.style, { left: (rect.left - outer.left) + "px", top: (rect.top - outer.top) + "px", width: rect.width + "px", height: rect.height + "px" });
-      const scale = rect.width / geometry.width, roi = geometry.effective_roi, fg = geometry.foreground;
+      const viewport = $("#editor_output_viewport"), outer = viewport.getBoundingClientRect();
+      const roi = geometry.effective_roi, fg = geometry.foreground;
+      if (outer.width > 0 && outer.height > 0) {
+        const rect = containedRect(outer, geometry.width, geometry.height), output = $("#editor_output");
+        Object.assign(output.style, { left: (rect.left - outer.left) + "px", top: (rect.top - outer.top) + "px", width: rect.width + "px", height: rect.height + "px" });
+        const scale = rect.width / geometry.width;
+        if (roi && fg) {
+          const windowEl = $("#editor_source_window"), video = $("#editor_source_video");
+          Object.assign(windowEl.style, { left: fg.x * scale + "px", top: fg.y * scale + "px", width: fg.width * scale + "px", height: fg.height * scale + "px" });
+          const videoScale = Math.min(fg.width / (source.width * roi.width), fg.height / (source.height * roi.height)) * scale;
+          const sx = geometry.mode === "manual" ? videoScale : fg.width / (source.width * roi.width) * scale;
+          const sy = geometry.mode === "manual" ? videoScale : fg.height / (source.height * roi.height) * scale;
+          Object.assign(video.style, { width: source.width * sx + "px", height: source.height * sy + "px", left: -roi.x * source.width * sx + "px", top: -roi.y * source.height * sy + "px" });
+          $("#editor_blur_video").hidden = geometry.mode === "manual" ? geometry.fit !== "contain" : geometry.layout === "crop";
+        }
+        $("#editor_caption_guide").style.top = Math.max(0, Math.min(100, (geometry.caption_y ?? geometry.cap_y ?? geometry.height * 0.78) / geometry.height * 100)) + "%";
+        const bitmap = media.bitmap, validBitmap = bitmap && media.bitmapKey === headlineBitmapKey(draft), headline = $("#editor_headline");
+        headline.hidden = !validBitmap || !String(draft.hook || "").trim();
+        if (validBitmap) {
+          const position = head.position || bitmap.position || { x: 0.5, y: (geometry.hook_y || geometry.height * 0.16) / geometry.height };
+          const constrained = pointerHeadlinePosition({ left: 0, top: 0, width: 1, height: 1 }, position.x, position.y, bitmap);
+          const image = $("#editor_headline_bitmap"); if (image.getAttribute("src") !== bitmap.image) image.setAttribute("src", bitmap.image);
+          Object.assign(headline.style, { left: constrained.x * 100 + "%", top: constrained.y * 100 + "%", width: bitmap.width / bitmap.canvas_width * rect.width + "px", height: bitmap.height / bitmap.canvas_height * rect.height + "px" });
+          assign("headline_x", (constrained.x * 100).toFixed(1)); assign("headline_y", (constrained.y * 100).toFixed(1));
+          setText($("#headline_warnings"), media.headlineError || visualWarningText(bitmap.warnings));
+        }
+      }
       if (roi && fg) {
-        const windowEl = $("#editor_source_window"), video = $("#editor_source_video");
-        Object.assign(windowEl.style, { left: fg.x * scale + "px", top: fg.y * scale + "px", width: fg.width * scale + "px", height: fg.height * scale + "px" });
-        const videoScale = Math.min(fg.width / (source.width * roi.width), fg.height / (source.height * roi.height)) * scale;
-        const sx = geometry.mode === "manual" ? videoScale : fg.width / (source.width * roi.width) * scale;
-        const sy = geometry.mode === "manual" ? videoScale : fg.height / (source.height * roi.height) * scale;
-        Object.assign(video.style, { width: source.width * sx + "px", height: source.height * sy + "px", left: -roi.x * source.width * sx + "px", top: -roi.y * source.height * sy + "px" });
-        $("#editor_blur_video").hidden = geometry.mode === "manual" ? geometry.fit !== "contain" : geometry.layout === "crop";
-        const sourceViewport = $("#crop_source_viewport"), sr = sourceViewport.getBoundingClientRect(), picture = containedRect(sr, source.width, source.height), crop = $("#crop_roi");
-        Object.assign(crop.style, { left: picture.left - sr.left + roi.x * picture.width + "px", top: picture.top - sr.top + roi.y * picture.height + "px", width: roi.width * picture.width + "px", height: roi.height * picture.height + "px" });
-        crop.setAttribute("aria-label", `Source crop: X ${(roi.x * 100).toFixed(1)}%, Y ${(roi.y * 100).toFixed(1)}%, width ${(roi.width * 100).toFixed(1)}%, height ${(roi.height * 100).toFixed(1)}%`);
-        for (const handle of $$(".crop-handle", crop)) handle.disabled = f.mode !== "manual";
-        setText($("#frame_dimensions"), `${geometry.width} × ${geometry.height} output pixels; selected source detail ${Math.round(source.width * roi.width)} × ${Math.round(source.height * roi.height)} pixels.`);
+        const sourceViewport = $("#crop_source_viewport"), sr = sourceViewport.getBoundingClientRect();
+        if (sr.width > 0 && sr.height > 0) {
+          const picture = containedRect(sr, source.width, source.height), crop = $("#crop_roi");
+          Object.assign(crop.style, { left: picture.left - sr.left + roi.x * picture.width + "px", top: picture.top - sr.top + roi.y * picture.height + "px", width: roi.width * picture.width + "px", height: roi.height * picture.height + "px" });
+          crop.setAttribute("aria-label", `Source crop: X ${(roi.x * 100).toFixed(1)}%, Y ${(roi.y * 100).toFixed(1)}%, width ${(roi.width * 100).toFixed(1)}%, height ${(roi.height * 100).toFixed(1)}%`);
+        }
+        for (const handle of $$(".crop-handle", $("#crop_roi"))) handle.disabled = false;
+        setText($("#frame_dimensions"), `${geometry.width} × ${geometry.height} output pixels; source detail ${Math.round(source.width * roi.width)} × ${Math.round(source.height * roi.height)}.`);
         const lowDetail = fg.width > source.width * roi.width + 2 || fg.height > source.height * roi.height + 2;
-        setText($("#framing_warnings"), visualWarningText([...(geometry.warnings || []), ...(lowDetail ? [f.mode === "legacy" ? "Saved legacy layout may upscale this source. Manual framing avoids silent upscaling." : "This ROI has limited source detail; do not expect a sharper result from a larger canvas."] : [])]));
+        setText($("#framing_warnings"), visualWarningText([...(geometry.warnings || []), ...(lowDetail ? [f.mode === "legacy" ? "Saved layout may upscale this source. Drag crop or pick a ratio for native framing." : "This crop has limited source detail."] : [])]));
       }
-      $("#editor_caption_guide").style.top = Math.max(0, Math.min(100, (geometry.caption_y ?? geometry.cap_y ?? geometry.height * 0.78) / geometry.height * 100)) + "%";
-      const bitmap = media.bitmap, validBitmap = bitmap && media.bitmapKey === headlineBitmapKey(draft), headline = $("#editor_headline");
-      headline.hidden = !validBitmap || !String(draft.hook || "").trim();
-      if (validBitmap) {
-        const position = head.position || bitmap.position || { x: 0.5, y: (geometry.hook_y || geometry.height * 0.16) / geometry.height };
-        const constrained = pointerHeadlinePosition({ left: 0, top: 0, width: 1, height: 1 }, position.x, position.y, bitmap);
-        const image = $("#editor_headline_bitmap"); if (image.getAttribute("src") !== bitmap.image) image.setAttribute("src", bitmap.image);
-        Object.assign(headline.style, { left: constrained.x * 100 + "%", top: constrained.y * 100 + "%", width: bitmap.width / bitmap.canvas_width * rect.width + "px", height: bitmap.height / bitmap.canvas_height * rect.height + "px" });
-        assign("headline_x", (constrained.x * 100).toFixed(1)); assign("headline_y", (constrained.y * 100).toFixed(1));
-        setText($("#headline_warnings"), media.headlineError || visualWarningText(bitmap.warnings));
+      for (const btn of $$("#editor_ratio_pills button")) btn.classList.toggle("on", f.mode === "manual" && btn.dataset.ratio === f.ratio);
+      for (const btn of $$("#editor_fit_pills button")) {
+        const isOn = btn.dataset.fit === "zoom" ? (f.mode !== "manual" && draft.layout === "zoom") : (f.mode === "manual" ? f.fit === btn.dataset.fit : (btn.dataset.fit === "contain" ? draft.layout === "blur" : draft.layout === "fill"));
+        btn.classList.toggle("on", isOn);
       }
+      for (const btn of $$("#editor_style_pills button")) btn.classList.toggle("on", btn.dataset.style === draft.style);
       for (const id of ["clip_start", "clip_end"]) { $("#" + id)?.setAttribute("min", String(source.start)); $("#" + id)?.setAttribute("max", String(source.end)); }
       $("#clean_seek").setAttribute("min", String(draft.start)); $("#clean_seek").setAttribute("max", String(draft.end));
     }
@@ -7217,7 +7410,7 @@
       const next = { ...draft.visual, schema_version: 1, [section]: { ...resolved[section], ...patch } };
       try { draft.visual = serializeVisual(next); } catch (error) { setText($("#editor_error"), error.message); return; }
       if (before !== draftSettingsKey(draft)) { draft.generation++; draft.dirty = true; }
-      setText($("#editor_error"), ""); saveClipDraft(); updateEditorVisual();
+      setText($("#editor_error"), ""); saveClipDraft(); ensureVisualStage(); updateEditorVisual();
       if (refresh) queueEditorRefresh();
     }
     function handleVisualInput(el) {
@@ -7272,7 +7465,17 @@
         const frame = () => kind === "headline" ? $("#editor_output").getBoundingClientRect() : containedRect($("#crop_source_viewport").getBoundingClientRect(), media.source.width, media.source.height);
         const point = e => { const r = frame(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
         el.addEventListener("pointerdown", e => {
-          if (!editorCurrent(token, false) || e.button != null && e.button !== 0 || kind === "headline" && el.hidden || kind === "crop" && draftVisual(CLIP_DRAFTS[token.key]).framing.mode !== "manual") return;
+          if (!editorCurrent(token, false) || e.button != null && e.button !== 0 || kind === "headline" && el.hidden) return;
+          if (kind === "crop") {
+            if (!media.source?.width) return;
+            const cur = draftVisual(CLIP_DRAFTS[token.key]);
+            if (cur.framing.mode !== "manual") {
+              const geom = visualGeometry(CLIP_DRAFTS[token.key], media);
+              const roi = geom?.effective_roi || roiForRatio({ x: 0, y: 0, width: 1, height: 1 }, cur.framing.ratio, media.source.width, media.source.height);
+              changeDraftVisual("framing", { mode: "manual", roi }, false);
+            }
+            ensureVisualStage();
+          }
           const visual = draftVisual(CLIP_DRAFTS[token.key]);
           drag = { pointer: e.pointerId, point: point(e), position: visual.headline.position || media.bitmap?.position || { x: 0.5, y: 0.15625 }, roi: copyJSON(visual.framing.roi), corner: e.target.closest?.(".crop-handle")?.dataset.corner };
           e.preventDefault(); el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true });
@@ -7285,7 +7488,7 @@
             changeDraftVisual("headline", { position }, false);
           } else {
             const roi = drag.corner ? resizeCrop(drag.roi, drag.corner, p, visual.framing, media.source) : { ...drag.roi, x: Math.max(0, Math.min(1 - drag.roi.width, drag.roi.x + p.x - drag.point.x)), y: Math.max(0, Math.min(1 - drag.roi.height, drag.roi.y + p.y - drag.point.y)) };
-            changeDraftVisual("framing", { roi }, false);
+            changeDraftVisual("framing", { mode: "manual", roi }, false);
           }
         });
         const finish = e => { if (!drag || drag.pointer !== e.pointerId) return; drag = null; if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); if (kind === "crop" && editorCurrent(token, false)) queueEditorRefresh(); };
@@ -7297,14 +7500,70 @@
           if (kind === "headline" && media.bitmap) {
             const position = visual.headline.position || media.bitmap.position;
             changeDraftVisual("headline", { position: pointerHeadlinePosition({ left: 0, top: 0, width: 1, height: 1 }, position.x + delta[0] * step / media.bitmap.canvas_width, position.y + delta[1] * step / media.bitmap.canvas_height, media.bitmap) }, false);
-          } else if (kind === "crop" && visual.framing.mode === "manual") {
+          } else if (kind === "crop" && media.source?.width) {
             const roi = visual.framing.roi, dx = delta[0] * step / media.source.width, dy = delta[1] * step / media.source.height, corner = e.target.dataset.corner;
             const next = corner ? resizeCrop(roi, corner, { x: (corner.includes("w") ? roi.x : roi.x + roi.width) + dx, y: (corner.includes("n") ? roi.y : roi.y + roi.height) + dy }, visual.framing, media.source) : { ...roi, x: Math.max(0, Math.min(1 - roi.width, roi.x + dx)), y: Math.max(0, Math.min(1 - roi.height, roi.y + dy)) };
-            changeDraftVisual("framing", { roi: next });
+            changeDraftVisual("framing", { mode: "manual", roi: next });
           }
         });
       }
+      // Interactive drag-and-drop timeline trimmer handles + playhead scrub
+      const tlTrack = $("#tl_track");
+      if (tlTrack) {
+        let trimDrag = null;
+        const tlFrac = ev => { const r = tlTrack.getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) : 0; };
+        tlTrack.addEventListener("pointerdown", e => {
+          if (!editorCurrent(token, false) || (e.button != null && e.button !== 0)) return;
+          const h = e.target.closest?.("[data-trim-handle]");
+          const [lo, hi] = trimBounds(CLIP_DRAFTS[token.key], media);
+          if (h) {
+            trimDrag = { pointer: e.pointerId, edge: h.dataset.trimHandle, el: h, lo, hi };
+            e.preventDefault(); h.setPointerCapture(e.pointerId); h.focus({ preventScroll: true });
+          } else {
+            const sec = lo + tlFrac(e) * (hi - lo);
+            if (media.source?.status === "ready") {
+              const t = editorSourceTime(media.source, sec);
+              for (const id of ["editor_source_video", "crop_source_video", "editor_blur_video"]) { const v = $("#" + id); if (v) v.currentTime = t; }
+            } else if ($("#saved_clip_video")) {
+              $("#saved_clip_video").currentTime = Math.max(0, sec - Number(CLIP_DRAFTS[token.key].start));
+            }
+          }
+        });
+        tlTrack.addEventListener("pointermove", e => {
+          if (!trimDrag || trimDrag.pointer !== e.pointerId || !editorCurrent(token, false)) return;
+          const sec = trimDrag.lo + tlFrac(e) * (trimDrag.hi - trimDrag.lo);
+          setTrimEdge(trimDrag.edge, sec, true, false);
+        });
+        const finishTrim = e => {
+          if (!trimDrag || trimDrag.pointer !== e.pointerId) return;
+          if (trimDrag.el.hasPointerCapture?.(e.pointerId)) trimDrag.el.releasePointerCapture(e.pointerId);
+          trimDrag = null;
+          if (editorCurrent(token, false)) queueEditorRefresh();
+        };
+        tlTrack.addEventListener("pointerup", finishTrim);
+        tlTrack.addEventListener("pointercancel", finishTrim);
+        tlTrack.addEventListener("lostpointercapture", finishTrim);
+        for (const h of $$("[data-trim-handle]", tlTrack)) {
+          h.addEventListener("keydown", e => {
+            if (!["ArrowLeft", "ArrowRight"].includes(e.key) || !editorCurrent(token, false)) return;
+            e.preventDefault();
+            const d = CLIP_DRAFTS[token.key], delta = (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 2.0 : 0.5);
+            setTrimEdge(h.dataset.trimHandle, Number(d[h.dataset.trimHandle]) + delta, true, true);
+          });
+        }
+      }
       const sourceVideo = $("#editor_source_video");
+      const updatePlayhead = gTime => {
+        const ph = $("#tl_playhead"), draft = CLIP_DRAFTS[token.key];
+        if (!ph || !draft) return;
+        const [lo, hi] = trimBounds(draft, media), pct = ((gTime - lo) / Math.max(1, hi - lo)) * 100;
+        ph.hidden = !(pct >= 0 && pct <= 100);
+        if (!ph.hidden) ph.style.left = pct.toFixed(2) + "%";
+      };
+      $("#saved_clip_video")?.addEventListener("timeupdate", () => {
+        if (!editorCurrent(token, false) || media.pane !== "saved") return;
+        updatePlayhead(Number(CLIP_DRAFTS[token.key].start) + Number($("#saved_clip_video").currentTime || 0));
+      });
       for (const id of ["editor_source_video", "crop_source_video", "editor_blur_video"]) {
         const video = $("#" + id);
         video.addEventListener("loadedmetadata", () => { if (editorCurrent(token, false) && media.source?.status === "ready") { video.muted = true; video.currentTime = editorSourceTime(media.source, Number(CLIP_DRAFTS[token.key].start)); updateEditorVisual(); } });
@@ -7318,6 +7577,7 @@
       sourceVideo.addEventListener("timeupdate", () => {
         if (!editorCurrent(token, false) || !media.source) return;
         const draft = CLIP_DRAFTS[token.key], globalTime = sourceVideo.currentTime + Number(media.source.offset || 0);
+        updatePlayhead(globalTime);
         if (globalTime >= Number(draft.end)) { for (const id of ["editor_source_video", "crop_source_video", "editor_blur_video"]) $("#" + id).pause(); setText($("#clean_play_btn"), "Play"); }
         const seek = $("#clean_seek"); if (document.activeElement !== seek) seek.value = String(globalTime);
         for (const id of ["crop_source_video", "editor_blur_video"]) { const video = $("#" + id); if (Math.abs(video.currentTime - sourceVideo.currentTime) > 0.15) video.currentTime = sourceVideo.currentTime; }
@@ -7360,7 +7620,6 @@
     $("#clipdlg").addEventListener("close", () => {
       saveClipDraft();
       const key = editorKey(); stopEditorMediaRequests(key);
-      PENDING_VO_ACTIONS[key]?.controller?.abort(); delete PENDING_VO_ACTIONS[key];
       if (_previewAudio) { _previewAudio.pause(); _previewAudio = null; _previewVoiceId = null; }
       for (const video of $$("#clipdlg video")) video.pause();
       $("#clipdlg").innerHTML = "";
@@ -7372,11 +7631,14 @@
 
     function updateVoiceActionUI() {
       const pending = PENDING_VO_ACTIONS[editorKey()];
-      for (const [act, mode, label] of [["vosuggest", "suggest", "Suggest Script"], ["vopolish", "polish", "Enhance Script"]]) {
+      for (const [act, mode] of [["vosuggest", "suggest"], ["vopolish", "polish"]]) {
         const button = $(`#clipdlg [data-act='${act}']`); if (!button) continue;
         button.disabled = !!pending;
         put(button, pending?.action === mode ? `<span class="spin"></span><span class="lbl">${mode === "suggest" ? "Writing script" : "Improving script"}...</span>` : `${ic("bolt")}<span class="lbl">${mode === "suggest" ? "Suggest script" : "Improve script"}</span>`);
       }
+      const bar = $("#vo_pending_bar"), lbl = $("#vo_pending_lbl");
+      if (bar) bar.hidden = !pending;
+      if (lbl && pending) setText(lbl, pending.action === "polish" ? "Enhancing & fitting narration to trimmed clip…" : "Writing narration for trimmed clip…");
     }
     async function requestVoiceScript(mode) {
       const draft = saveClipDraft(), token = editorToken(); if (!draft || !["suggest", "polish"].includes(mode)) return;
@@ -7386,13 +7648,17 @@
       const body = { action: mode, start: Number(draft.start), end: Number(draft.end), ...(mode === "suggest" ? { hook: draft.hook } : { draft: draft.voScript }) };
       try {
         const got = await timedApi(`/api/jobs/${encodeURIComponent(token.jid)}/clips/${encodeURIComponent(token.cid)}/voice-suggest`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, controller, 180000);
-        if (PENDING_VO_ACTIONS[token.key] !== pending || !editorCurrent(token)) return;
+        const liveDraft = CLIP_DRAFTS[token.key];
+        if (PENDING_VO_ACTIONS[token.key] !== pending || !liveDraft || (liveDraft.voGeneration ?? liveDraft.generation) !== token.voGeneration) return;
         if (typeof got.script !== "string" || !got.script.trim()) throw new Error("AI returned an empty script. Your draft is unchanged.");
-        draft.voScript = got.script; draft.generation++; draft.dirty = true;
-        const field = $("#vo_script"); if (field) field.value = got.script;
-        saveClipDraft(); updateVoCount(); setText($("#editor_error"), ""); toast(mode === "suggest" ? "Narration script suggested." : "Narration script enhanced.", "ok");
-      } catch (error) { if (PENDING_VO_ACTIONS[token.key] === pending && editorCurrent(token)) setText($("#editor_error"), error.message); }
-      finally { if (PENDING_VO_ACTIONS[token.key] === pending) { delete PENDING_VO_ACTIONS[token.key]; if (editorCurrent(token, false)) updateVoiceActionUI(); } }
+        liveDraft.voScript = got.script; liveDraft.voGeneration = (liveDraft.voGeneration ?? liveDraft.generation ?? 0) + 1; liveDraft.generation++; liveDraft.dirty = true;
+        if (editorKey() === token.key && $("#clipdlg")?.open) {
+          const field = $("#vo_script"); if (field) field.value = got.script;
+          saveClipDraft(); updateVoCount(); setText($("#editor_error"), "");
+        }
+        toast(mode === "suggest" ? "Narration script suggested." : "Narration script enhanced.", "ok");
+      } catch (error) { if (PENDING_VO_ACTIONS[token.key] === pending && editorKey() === token.key && $("#clipdlg")?.open) setText($("#editor_error"), error.message); }
+      finally { if (PENDING_VO_ACTIONS[token.key] === pending) { delete PENDING_VO_ACTIONS[token.key]; if (editorKey() === token.key && $("#clipdlg")?.open) updateVoiceActionUI(); } }
     }
     function consumePublicJob(job, jid) {
       if (!job || job.id !== jid || !Array.isArray(job.clips)) throw new Error("The server returned a different job.");
@@ -8056,8 +8322,68 @@
         if (a === "editortab") return setEditorTab(d.editorTab, true);
         if (a === "headline_auto") return changeDraftVisual("headline", { position: null }, false);
         if (a === "headline_defaults") { const draft = CLIP_DRAFTS[editorKey()]; return changeDraftVisual("headline", { ...(editorMedia()?.catalog?.defaults?.headline || VISUAL_DEFAULTS.headline), position: draftVisual(draft).headline.position }); }
-        if (a === "framing_legacy") return changeDraftVisual("framing", copyJSON(VISUAL_DEFAULTS.framing));
-        if (a === "crop_reset") { const media = editorMedia(), f = draftVisual(CLIP_DRAFTS[editorKey()]).framing; return changeDraftVisual("framing", { mode: "manual", roi: f.fit === "crop" ? roiForRatio({ x: 0, y: 0, width: 1, height: 1 }, f.ratio, media.source.width, media.source.height) : { x: 0, y: 0, width: 1, height: 1 } }); }
+        if (a === "framepreset") {
+          const media = editorMedia(), sw = media?.source?.width || 1920, sh = media?.source?.height || 1080;
+          const f = draftVisual(CLIP_DRAFTS[editorKey()]).framing, ratio = d.ratio || "9:16";
+          ensureVisualStage();
+          return changeDraftVisual("framing", { mode: "manual", ratio, roi: f.fit === "crop" ? roiForRatio({ x: 0, y: 0, width: 1, height: 1 }, ratio, sw, sh) : f.roi });
+        }
+        if (a === "fitpreset") {
+          const media = editorMedia(), sw = media?.source?.width || 1920, sh = media?.source?.height || 1080;
+          const draft = CLIP_DRAFTS[editorKey()]; if (!draft) return;
+          ensureVisualStage();
+          if (d.fit === "zoom") {
+            const sel = $("#clip_layout"); if (sel) sel.value = "zoom";
+            draft.layout = "zoom";
+            return changeDraftVisual("framing", { mode: "legacy" });
+          }
+          const f = draftVisual(draft).framing, fit = d.fit === "contain" ? "contain" : "crop";
+          return changeDraftVisual("framing", { mode: "manual", fit, roi: fit === "crop" ? roiForRatio(f.roi, f.ratio, sw, sh) : f.roi });
+        }
+        if (a === "headlinedesign") {
+          const id = d.hd || "paper";
+          const accentHex = (ACCENTS.find(x => x.id === S.accent) || ACCENTS[0])?.hex || "#FFA000";
+          const accentInk = (ACCENTS.find(x => x.id === S.accent) || ACCENTS[0])?.ink || "#1A1D20";
+          const map = {
+            paper: { color: "#0E1014", background: { color: "#FFFFFF", opacity: 1 } },
+            midnight: { color: "#FFFFFF", background: { color: "#111111", opacity: 0.92 } },
+            accent: { color: accentInk, background: { color: accentHex, opacity: 1 } },
+            glass: { color: "#FFFFFF", background: { color: "#000000", opacity: 0.58 } },
+            clean: { color: "#FFFFFF", background: null }
+          }[id];
+          if (map) {
+            $$("#headline_design_presets .hd-chip").forEach(btn => btn.classList.toggle("on", btn.dataset.hd === id));
+            changeDraftVisual("headline", map);
+          }
+          return;
+        }
+        if (a === "resettrim") {
+          const clip = jobOf(D.jid)?.clips.find(c => c.id === D.cid);
+          if (!clip) return;
+          if ($("#clip_start")) $("#clip_start").value = Number(clip.start).toFixed(1);
+          if ($("#clip_end")) $("#clip_end").value = Number(clip.end).toFixed(1);
+          saveClipDraft(); updateVoCount(); queueEditorRefresh();
+          return;
+        }
+        if (a === "stylepreset") {
+          const sel = $("#clip_caption_style"); if (sel && d.style) { sel.value = d.style; saveClipDraft(); updateEditorVisual(); }
+          return;
+        }
+        if (a === "framing_legacy") { ensureVisualStage(); return changeDraftVisual("framing", copyJSON(VISUAL_DEFAULTS.framing)); }
+        if (a === "crop_reset") { ensureVisualStage(); const media = editorMedia(), sw = media?.source?.width || 1920, sh = media?.source?.height || 1080, f = draftVisual(CLIP_DRAFTS[editorKey()]).framing; return changeDraftVisual("framing", { mode: "manual", roi: f.fit === "crop" ? roiForRatio({ x: 0, y: 0, width: 1, height: 1 }, f.ratio, sw, sh) : { x: 0, y: 0, width: 1, height: 1 } }); }
+        if (a === "retryjob") {
+          const mode = d.mode === "retry_ai" ? "retry_ai" : "resume";
+          b.disabled = true;
+          try {
+            const updated = await timedSend(`/api/jobs/${encodeURIComponent(d.j)}/retry`, { mode }, requestController(), "POST", 15000);
+            consumePublicJob(updated, d.j);
+            render();
+            toast(mode === "retry_ai" ? "Retrying failed AI windows from saved transcript." : "Resuming from last saved checkpoint.", "ok");
+          } catch (err) {
+            toast(err.message || "Could not resume video.", "bad");
+          } finally { if (b.isConnected) b.disabled = false; }
+          return;
+        }
         if (a === "retryeditor") { const media = editorMedia(); media.sourceKey = null; media.sourceError = ""; return refreshEditorMedia(); }
         if (a === "cleanplay") {
           const token = editorToken(), media = editorMedia(), video = $("#editor_source_video"); if (media.source?.status !== "ready") return;

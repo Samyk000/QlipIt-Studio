@@ -233,6 +233,11 @@ async function check(name, test) {
     p.state.jobs = [procJob];
     p.run('S.openProcInfo = new Set(["jproc"])');
     assert.ok(p.run('procDrawerHtml(jobOf("jproc"))').includes("140 words"), "Clickable % drawer exposes live transcript/AI progress");
+    const editJob = {id: "jedit", status: "done", word_count: 2500, clips: [{id: "clip01", attempt: {id: "att1", kind: "render", status: "running", progress: {phase: "Rendering clip", completed: 2, total: 10}}}]};
+    p.state.jobs.push(editJob);
+    p.run('S.openProcInfo.add("jedit")');
+    const editDrawer = p.run('procDrawerHtml(jobOf("jedit"))');
+    assert.ok(editDrawer.includes("Rendering updated clip") && !editDrawer.includes("proc-steps") && !editDrawer.includes("2,500 words"), "Clip edit drawer stays minimal without 4-stage pipeline track or full-video word count");
     p.run('setTheme("charcoal")');
     assert.equal(p.state.theme, "charcoal", "setTheme switches cleanly to charcoal");
   });

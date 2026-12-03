@@ -1180,25 +1180,18 @@ async def suggest_clip_voiceover(jid: str, cid: str, body: dict = Body(...)):
         end = float(clip["end"])
     dur = max(1.0, end - start)
     hook = str(body.get("hook") if body.get("hook") is not None else clip.get("hook", ""))
+    reason = str(clip.get("reason") or "")
+    words = jobs.clip_words(job, clip, start, end, buffer_sec=0.3)
 
     usage.set_context(job.get("creator"), job.get("title") or "")
     if action == "polish":
         if not draft:
             raise HTTPException(400, "Draft text is empty.")
-        script = await run_in_threadpool(brain.polish_voiceover, draft, dur)
+        script = await run_in_threadpool(brain.polish_voiceover, draft, dur, words, hook, reason)
     else:
-        words = []
-        words_file = Path(job["dir"]) / "words.json"
-        if words_file.is_file():
-            try:
-                all_words = json.loads(words_file.read_text(encoding="utf-8"))
-                off = float(clip.get("src_offset", 0.0))
-                words = [w for w in all_words if (start - 0.5 <= w["s"] <= end + 0.5) or (off > 0 and start + off - 0.5 <= w["s"] <= end + off + 0.5)]
-            except Exception:
-                words = []
-        script = await run_in_threadpool(brain.suggest_voiceover, words, dur, hook, job.get("title", ""), job.get("uploader", ""))
+        script = await run_in_threadpool(brain.suggest_voiceover, words, dur, hook, job.get("title", ""), job.get("uploader", ""), reason)
 
-    return {"script": script}
+    return {"script": script, "moment_words": len(words)}
 
 
 @app.get("/api/speech-model")
@@ -1226,6 +1219,21 @@ def stop_job(jid: str):
     if not jobs.stop(jid):
         raise HTTPException(409, "This video is not being worked on any more.")
     return {"ok": True}
+
+
+@app.post("/api/jobs/{jid}/retry")
+def retry_job_endpoint(jid: str, body: dict = Body(default={})):
+    _job_or_404(jid)
+    _quota()
+    _job_slots()
+    _throttle("jobretry:" + ctx.uid(), 25, 600)
+    mode = str((body or {}).get("mode") or "resume").lower()
+    try:
+        return jobs.retry_job(jid, mode=mode)
+    except jobs.AttemptConflict as e:
+        raise HTTPException(409, str(e))
+    except (ValueError, TypeError, PermissionError) as e:
+        raise HTTPException(400, str(e))
 
 
 @app.delete("/api/jobs/{jid}")

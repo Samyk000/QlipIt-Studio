@@ -193,7 +193,7 @@ def job_dir(jid) -> Path:
     return Path(_jobs[jid]["dir"])
 
 
-HIDDEN = ("dir", "user", "source_path", "recover", "stop", "attempts", "editor_sources")
+HIDDEN = ("dir", "user", "source_path", "recover", "stop", "attempts", "editor_sources", "retry_ai", "resume")
 CLIP_HIDDEN = ("src", "fixed_words", "fixed_for", "posts", "voice_asset", "settings", "worker_active", "editor_selection")
 ATTEMPT_PUBLIC = ("id", "clip_id", "kind", "status", "revision", "base_revision", "created", "started",
                   "finished", "deadline", "outcome", "cancel_requested", "cleanup_pending", "progress",
@@ -259,7 +259,13 @@ def public(job) -> dict:
         out["clips"].append(item)
     out.update(active_work=has_active_work(job), counts=_counts(job))
     ai = job.get("ai") or {}
-    out["ai"] = {"tokens": ai.get("tokens", 0), "note": ai.get("note", ""), "used": bool(ai.get("model"))}   # never the model, never raw errors
+    w_tot = int(ai.get("windows_total", 0))
+    w_done = int(ai.get("windows_done", 0))
+    w_fail = int(ai.get("windows_failed", 0))
+    out["ai"] = {"tokens": ai.get("tokens", 0), "note": ai.get("note", ""), "used": bool(ai.get("model")),
+                 "windows_total": w_tot, "windows_done": w_done, "windows_failed": w_fail,
+                 "can_resume": job.get("status") == "error" or job.get("outcome") == "cancelled",
+                 "can_retry_ai": w_fail > 0 or (bool(job.get("clips")) and not ai.get("model"))}   # never the model, never raw errors
     if job.get("status") == "queued":
         n = _q.ahead().get(job["id"])
         if n:
@@ -994,7 +1000,111 @@ def editor_info(job, clip, changes=None, prepare=False):
             visible["shared"] = True
         visible.update(url=f"/editor-media/{job['id']}/{key}" if entry["status"] == "ready" else None, muted=True)
     return {"source": visible, "visual": geometry, "catalog": render.visual_catalog(),
-            "revision": int(clip.get("artifact_revision", clip.get("version", 0)))}
+            "revision": int(clip.get("artifact_revision", clip.get("version", 0))),
+            "transcript": {
+                "start": round(max(source["start"], min(settings["start"], clip["start"]) - PAD), 2),
+                "end": round(min(source["end"], max(settings["end"], clip["end"]) + PAD), 2),
+                "words": clip_words(job, clip,
+                                    max(source["start"], min(settings["start"], clip["start"]) - PAD),
+                                    min(source["end"], max(settings["end"], clip["end"]) + PAD),
+                                    buffer_sec=0.0),
+            }}
+
+
+def _ai_state_file(d: Path) -> Path:
+    return d / "ai_state.json"
+
+
+def _load_ai_state(d: Path) -> dict:
+    f = _ai_state_file(d)
+    try:
+        data = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    if not isinstance(data.get("blocks"), dict):
+        data["blocks"] = {}
+    return data
+
+
+def _save_ai_state(d: Path, state: dict):
+    f = _ai_state_file(d)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state), encoding="utf-8")
+    tmp.replace(f)
+
+
+def clip_words(job: dict, clip: dict, start=None, end=None, buffer_sec: float = 0.3) -> list:
+    """Return clean spoken words strictly inside [start - buffer_sec, end + buffer_sec], preferring English."""
+    s = float(clip["start"] if start is None else start)
+    e = float(clip["end"] if end is None else end)
+    if not (math.isfinite(s) and math.isfinite(e)) or e < s:
+        return []
+    lo = max(0.0, s - max(0.0, float(buffer_sec)))
+    hi = e + max(0.0, float(buffer_sec))
+    fw = clip.get("fixed_words")
+    ff = clip.get("fixed_for")
+    if (isinstance(fw, list) and fw and isinstance(ff, (list, tuple)) and len(ff) >= 2
+            and float(ff[0]) - 0.5 <= s and e <= float(ff[1]) + 0.5
+            and not any(roman.needs_roman(w.get("w", "")) for w in fw)):
+        raw = [w for w in fw if lo <= float(w.get("s", -1)) <= hi]
+        return [{"w": w["w"], "s": round(float(w["s"]), 2), "e": round(float(w["e"]), 2)} for w in raw]
+    d = Path(job["dir"])
+    lang = str(job.get("lang") or "")
+    en_file = d / "words_en.json"
+    src_file = en_file if (brain.needs_translation(lang) and en_file.is_file() and en_file.stat().st_size > 4) else (d / "words.json")
+    if not src_file.is_file():
+        return []
+    try:
+        all_words = json.loads(src_file.read_text(encoding="utf-8"))
+        if src_file == en_file and not any(lo <= float(w.get("s", -1)) <= hi for w in all_words if isinstance(w, dict)):
+            all_words = json.loads((d / "words.json").read_text(encoding="utf-8")) if (d / "words.json").is_file() else []
+    except (OSError, ValueError):
+        return []
+    raw = [w for w in all_words if isinstance(w, dict) and "w" in w and "s" in w and "e" in w
+           and lo <= float(w["s"]) <= hi]
+    return [{"w": w["w"], "s": round(float(w["s"]), 2), "e": round(float(w["e"]), 2)} for w in roman.words(raw)]
+
+
+def retry_job(jid: str, mode: str = "resume") -> dict:
+    """Resume a stopped/failed job from its last checkpoint or re-run failed AI windows on saved transcript."""
+    if mode not in ("resume", "retry_ai"):
+        raise ValueError("Unsupported retry mode.")
+    job = get(jid)
+    if not job:
+        raise PermissionError("This video does not belong to the current user.")
+    d = Path(job["dir"])
+    with _lock:
+        if _jobs.get(jid) is not job or job.get("user") != ctx.uid():
+            raise PermissionError("This video does not belong to the current user.")
+        if has_active_work(job):
+            raise AttemptConflict("This video still has active work running.")
+        states.transition_job_status(job, states.JobStatus.QUEUED)
+        has_words = (d / "words.json").is_file()
+        use_ai_only = mode == "retry_ai" and has_words
+        if use_ai_only:
+            kept, dropped = [], []
+            for c in job.get("clips", []):
+                rev = max(int(c.get("artifact_revision", 0)), int(c.get("version", 0)))
+                if c.get("selection_source") == "acoustic" and rev <= 1:
+                    dropped.append(c)
+                else:
+                    kept.append(c)
+            for c in dropped:
+                for key in ("file", "cover"):
+                    if c.get(key):
+                        (d / "clips" / Path(c[key]).name).unlink(missing_ok=True)
+            job["clips"] = kept
+            job.update(done_blocks=0, retry_ai=True, resume=True, stop=False, cancel_requested=False,
+                       error=None, outcome=None, stage="Retrying failed AI windows")
+        else:
+            job.update(retry_ai=False, resume=has_words, stop=False, cancel_requested=False,
+                       error=None, outcome=None,
+                       stage="Picking up where it stopped" if has_words else "Restarting video processing")
+    save(job)
+    _q.put(("job", job["id"], None), user=job["user"])
+    return public(job)
 
 
 def _prepare_editor_source(job, clip, attempt):
@@ -1155,7 +1265,7 @@ def _fetch_piece(job, clip, full_audio, cancel=None, audio_origin=0):
         part = media.load_audio(wav)
         wav.unlink(missing_ok=True)
         meta = media.probe(piece)
-        off = media.find_offset(full_audio, part, max(0, want - audio_origin)) + audio_origin
+        off = (media.find_offset(full_audio, part, max(0, want - audio_origin)) + audio_origin) if full_audio is not None else want
         clip.update(src=str(piece), src_offset=round(off, 2), src_end=round(off + meta["duration"], 2))
         clip["start"], clip["end"] = max(clip["start"], clip["src_offset"]), min(clip["end"], clip["src_end"])
         job.setdefault("width", meta["width"])
@@ -1248,6 +1358,7 @@ def _run_job(job):
 
 def _process_job(job):
     import math
+    import numpy as np
     _job_check(job)
     d = Path(job["dir"])
     o = job["options"]
@@ -1255,14 +1366,18 @@ def _process_job(job):
     t0 = time.time()
     notes = []
     usage.set_context(job["creator"], job["title"] or src.get("name"))
-    resuming = bool(job.pop("resume", False)) and (d / "words.json").is_file()
+    retry_ai = bool(job.pop("retry_ai", False))
+    resuming = (bool(job.pop("resume", False)) or retry_ai) and (d / "words.json").is_file()
     states.transition_job_status(job, states.JobStatus.RUNNING)
-    if resuming:   # after a restart: keep the transcript parts, clips and AI answers already made, and carry on
-        _set(job, stage="Picking up where it stopped", error=None)
+    if retry_ai:
+        _set(job, stage="Retrying failed AI windows", error=None, cancel_requested=False)
+    elif resuming:   # after a restart: keep the transcript parts, clips and AI answers already made, and carry on
+        _set(job, stage="Picking up where it stopped", error=None, cancel_requested=False)
     else:
         _set(job, stage="Getting the audio", progress=0.0, error=None, clips=[], ai={}, done_blocks=0,
              outcome=None, cancel_requested=False)
-    if not transcribe.model_ready() and not transcribe.REMOTE:
+    fast_cached = bool(retry_ai and (d / "words.json").is_file() and (d / "loudness.json").is_file() and job.get("duration"))
+    if not fast_cached and not transcribe.model_ready() and not transcribe.REMOTE:
         from . import fetch_model
         if config.env("QLIPIT_FETCH_MODEL", "1") == "0":
             raise RuntimeError("The installed English speech model is unavailable. Restore it or download it explicitly from Settings; automatic model downloads are disabled.")
@@ -1274,65 +1389,90 @@ def _process_job(job):
         _set(job, stage="Getting the audio")
     fetch = _pool(job, 1)
     video = None
-    if src["type"] == "url":
-        meta = media.info(src["url"])
-        if meta["kind"] != "video":
-            raise RuntimeError("That link is a channel or playlist, not a single video. Paste the link of one video.")
-        if meta["duration"] > 0:
-            _source_range(meta["duration"], o)
-        if meta["is_live"]:
-            raise RuntimeError("This link is a live stream, so it would never finish downloading. Open the creator, "
-                               "put this link under Setup, and press Start recording instead.")
-        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
-        if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
-            _set(job, thumb=True)
-        usage.set_context(job["creator"], meta["title"])
-        span = (o["range_end"] or meta["duration"]) - (o["range_start"] or 0)
-        pieces = span > LONG_VIDEO or meta["duration"] <= 0
-        if not pieces:  # shorter video: fetch all of it in the background while the audio is worked on
+    audio = None
+    if fast_cached:
+        selected_start = float(o.get("range_start") or 0)
+        selected_end = float(o.get("range_end") or job.get("duration") or 0) or None
+        _source_range(job["duration"], o)
+        span = (selected_end or job["duration"]) - selected_start
+        pieces = (span > LONG_VIDEO or job["duration"] <= 0) if src["type"] == "url" else False
+        alignment_padding = PAD + 35 if src["type"] == "url" and pieces else 0
+        audio_origin = max(0.0, selected_start - alignment_padding)
+        lo = int((selected_start - audio_origin) * 16000)
+        hi = lo + int(span * 16000)
+        try:
+            db = np.asarray(json.loads((d / "loudness.json").read_text(encoding="utf-8")), dtype=np.float64)
+        except (OSError, ValueError):
+            db = np.zeros(max(1, math.ceil(span)), dtype=np.float64)
+        if src["type"] == "url" and not pieces and not (job.get("source_path") and Path(job["source_path"]).is_file()):
             video = fetch.submit(ctx.bind(_tracked), job, media.download, src["url"], d, int(o["quality"]),
                                  jid=job["id"], cancel=lambda: _job_check(job))
-        def download_progress(p):
-            _job_check(job)
-            report_progress(job, phase="Downloading audio", completed=p, total=1, unit="download fraction")
-        report_progress(job, phase="Downloading audio")
-        audio_file = media.download_audio(src["url"], d, download_progress, jid=job["id"], cancel=lambda: _job_check(job))
     else:
-        pieces, audio_file = False, Path(src["path"])
-        info = media.probe(audio_file)
-        _source_range(info["duration"], o)
-        if not info.get("audio", True):
-            raise RuntimeError("This video has no audio track to transcribe. Existing silent clips can still be edited and exported.")
-        _set(job, source_path=str(audio_file), width=info["width"], height=info["height"], duration=info["duration"])
-        if not job.get("thumb") and media.save_thumb(d, video=audio_file):
-            _set(job, thumb=True)
-    wav = d / "audio.wav"
-    selected_start = float(o.get("range_start") or 0)
-    selected_end = float(o.get("range_end") or job.get("duration") or 0) or None
-    # Retained URL pieces may start before the selected range or on an earlier keyframe.
-    alignment_padding = PAD + 35 if src["type"] == "url" and pieces else 0
-    audio_origin = max(0, selected_start - alignment_padding)
-    audio_end = selected_end + alignment_padding if selected_end is not None else None
-    if audio_end is not None and job.get("duration"):
-        audio_end = min(audio_end, job["duration"])
-    report_progress(job, phase="Decoding source audio")
-    media.extract_audio(audio_file, wav, start=audio_origin, end=audio_end, jid=job["id"],
-                        cancel=lambda: _job_check(job))
-    audio = media.load_audio(wav)
-    wav.unlink(missing_ok=True)
-    if src["type"] == "url":
-        audio_file.unlink(missing_ok=True)
-    if not job["duration"]:
-        job["duration"] = audio_origin + len(audio) / 16000
-    _source_range(job["duration"], o)
-    lo = int((selected_start - audio_origin) * 16000)
-    hi = min(len(audio), int((selected_end - audio_origin) * 16000)) if selected_end is not None else len(audio)
-    if hi <= lo:
-        raise RuntimeError("No decodable audio was found in the selected source interval.")
-    span = (hi - lo) / 16000
-    db = media.loudness_per_second(audio[lo:hi])
+        if src["type"] == "url":
+            meta = media.info(src["url"])
+            if meta["kind"] != "video":
+                raise RuntimeError("That link is a channel or playlist, not a single video. Paste the link of one video.")
+            if meta["duration"] > 0:
+                _source_range(meta["duration"], o)
+            if meta["is_live"]:
+                raise RuntimeError("This link is a live stream, so it would never finish downloading. Open the creator, "
+                                   "put this link under Setup, and press Start recording instead.")
+            _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
+            if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
+                _set(job, thumb=True)
+            usage.set_context(job["creator"], meta["title"])
+            span = (o["range_end"] or meta["duration"]) - (o["range_start"] or 0)
+            pieces = span > LONG_VIDEO or meta["duration"] <= 0
+            if not pieces:  # shorter video: fetch all of it in the background while the audio is worked on
+                video = fetch.submit(ctx.bind(_tracked), job, media.download, src["url"], d, int(o["quality"]),
+                                     jid=job["id"], cancel=lambda: _job_check(job))
+            def download_progress(p):
+                _job_check(job)
+                report_progress(job, phase="Downloading audio", completed=p, total=1, unit="download fraction")
+            report_progress(job, phase="Downloading audio")
+            audio_file = media.download_audio(src["url"], d, download_progress, jid=job["id"], cancel=lambda: _job_check(job))
+        else:
+            pieces, audio_file = False, Path(src["path"])
+            info = media.probe(audio_file)
+            _source_range(info["duration"], o)
+            if not info.get("audio", True):
+                raise RuntimeError("This video has no audio track to transcribe. Existing silent clips can still be edited and exported.")
+            _set(job, source_path=str(audio_file), width=info["width"], height=info["height"], duration=info["duration"])
+            if not job.get("thumb") and media.save_thumb(d, video=audio_file):
+                _set(job, thumb=True)
+        wav = d / "audio.wav"
+        selected_start = float(o.get("range_start") or 0)
+        selected_end = float(o.get("range_end") or job.get("duration") or 0) or None
+        # Retained URL pieces may start before the selected range or on an earlier keyframe.
+        alignment_padding = PAD + 35 if src["type"] == "url" and pieces else 0
+        audio_origin = max(0, selected_start - alignment_padding)
+        audio_end = selected_end + alignment_padding if selected_end is not None else None
+        if audio_end is not None and job.get("duration"):
+            audio_end = min(audio_end, job["duration"])
+        report_progress(job, phase="Decoding source audio")
+        media.extract_audio(audio_file, wav, start=audio_origin, end=audio_end, jid=job["id"],
+                            cancel=lambda: _job_check(job))
+        audio = media.load_audio(wav)
+        wav.unlink(missing_ok=True)
+        if src["type"] == "url":
+            audio_file.unlink(missing_ok=True)
+        if not job["duration"]:
+            job["duration"] = audio_origin + len(audio) / 16000
+        _source_range(job["duration"], o)
+        lo = int((selected_start - audio_origin) * 16000)
+        hi = min(len(audio), int((selected_end - audio_origin) * 16000)) if selected_end is not None else len(audio)
+        if hi <= lo:
+            raise RuntimeError("No decodable audio was found in the selected source interval.")
+        span = (hi - lo) / 16000
+        db = media.loudness_per_second(audio[lo:hi])
+        try:
+            (d / "loudness.json").write_text(json.dumps([round(float(x), 3) for x in db]), encoding="utf-8")
+        except OSError:
+            pass
 
     vlock, vstate = threading.Lock(), {}
+    if fast_cached and job.get("source_path") and Path(job["source_path"]).is_file():
+        vstate["path"] = Path(job["source_path"])
 
     def whole_video():
         """Wait for the background download once; retry it, or give up and use pieces."""
@@ -1340,7 +1480,7 @@ def _process_job(job):
             if "path" not in vstate:
                 path = None
                 try:
-                    path = video.result()
+                    path = video.result() if video else None
                 except Exception as e:  # noqa: BLE001 - sites sometimes refuse a download
                     notes.append(f"Video download refused once ({str(e)[-80:]}), retrying")
                     try:
@@ -1417,6 +1557,14 @@ def _process_job(job):
             yt = None
         job["transcript_from"] = "youtube" if yt else "own"
         job["lang"] = yt[1] if yt else ""          # the language spoken, when YouTube says (decides the captions)
+    ai_state = _load_ai_state(d)
+
+    def _ai_window_stats():
+        tot = sum(len((bd.get("windows") or {})) for bd in ai_state["blocks"].values())
+        done_w = sum(1 for bd in ai_state["blocks"].values() for w in (bd.get("windows") or {}).values() if w.get("status") == "done")
+        fail_w = sum(1 for bd in ai_state["blocks"].values() for w in (bd.get("windows") or {}).values() if w.get("status") in ("failed", "partial"))
+        return tot, done_w, fail_w
+
     if resuming:
         try:
             words = json.loads((d / "words.json").read_text(encoding="utf-8"))
@@ -1424,7 +1572,7 @@ def _process_job(job):
             words = []
         done_blocks = min(int(job.get("done_blocks", 0)), len(blocks)) if words else 0
         tokens, model = int((job.get("ai") or {}).get("tokens", 0)), (job.get("ai") or {}).get("model")
-        if done_blocks < len(blocks):     # words past the last finished part are transcribed again
+        if not retry_ai and done_blocks < len(blocks):     # words past the last finished part are transcribed again
             cut = audio_origin + blocks[done_blocks][0] / 16000
             words = [w for w in words if w["s"] < cut]
         for c in job["clips"]:            # clips found before the restart that were not finished yet
@@ -1432,13 +1580,16 @@ def _process_job(job):
                 c["status"] = "queued"
                 futures.append((renders.submit(ctx.bind(_tracked), job, make, c, list(words)), c))
         save(job)
+    else:
+        ai_state = {"blocks": {}}
+        _save_ai_state(d, ai_state)
     # The transcript of the next part is written while the AI is still reading this one (the AI is a wait on the
     # network, the transcript is work on this machine), so neither waits for the other.
     ahead = _pool(job, 1, thread_name_prefix="ahead")
     heard, now_on = {}, [done_blocks]
 
     def hear(i):
-        if i < len(blocks) and i >= done_blocks and i not in heard:
+        if i < len(blocks) and i >= done_blocks and i not in heard and audio is not None:
             a_, b_ = blocks[i]
             last = [0.0]
 
@@ -1457,22 +1608,28 @@ def _process_job(job):
             continue                      # transcribed and checked by the AI before the restart
         shift = audio_origin + a / 16000
         where = f" (minute {round((a - lo) / 16000 / 60)} of {round(span / 60)})" if len(blocks) > 1 else ""
-        if yt:
+        if fast_cached and words:
+            _set(job, stage="Reading saved transcript" + where)
+            bw = [dict(w, s=round(w["s"] - shift, 2), e=round(min(w["e"], audio_origin + b / 16000) - shift, 2))
+                  for w in words if shift <= w["s"] < audio_origin + b / 16000]
+        elif yt:
             _set(job, stage="Reading the transcript" + where)
             bw = [dict(w, s=round(w["s"] - shift, 2), e=round(min(w["e"], audio_origin + b / 16000) - shift, 2))
                   for w in yt[0] if shift <= w["s"] < audio_origin + b / 16000]
+            words += [dict(w, s=round(w["s"] + shift, 2), e=round(min(w["e"] + shift, audio_origin + b / 16000), 2)) for w in bw]
         else:
             _set(job, stage="Writing the transcript" + where)
             now_on[0] = bi
             hear(bi)
             hear(bi + 1)
             bw = heard.pop(bi).result()
+            words += [dict(w, s=round(w["s"] + shift, 2), e=round(min(w["e"] + shift, audio_origin + b / 16000), 2)) for w in bw]
         _job_check(job)
-        report_progress(job, phase="Writing the transcript", completed=(b - a) / 16000,
-                        total=(b - a) / 16000, unit="seconds", phase_attempt=bi + 1)
-        words += [dict(w, s=round(w["s"] + shift, 2), e=round(min(w["e"] + shift, audio_origin + b / 16000), 2)) for w in bw]
-        (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
-        _set(job, word_count=len(words))
+        if not fast_cached:
+            report_progress(job, phase="Writing the transcript", completed=(b - a) / 16000,
+                            total=(b - a) / 16000, unit="seconds", phase_attempt=bi + 1)
+            (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
+            _set(job, word_count=len(words))
         report_progress(job, phase="Finding the best moments" + where)
         left = int(o["max_clips"]) - len(job["clips"])
         if left <= 0 or len(bw) < 8:
@@ -1486,12 +1643,23 @@ def _process_job(job):
         context_words = [dict(w, s=round(w["s"] - context_shift, 2), e=round(min(w["e"], context_end) - context_shift, 2))
                          for w in words if context_shift <= w["s"] < context_end]
         s0 = int((context_start - lo) / 16000)
+        b_entry = ai_state["blocks"].setdefault(str(bi), {"windows": {}})
+        win_checkpoint = b_entry.setdefault("windows", {})
+
+        def _on_window(win_key, entry, b_entry=b_entry):
+            b_entry.setdefault("windows", {})[win_key] = entry
+            _save_ai_state(d, ai_state)
+            wt, wd, wf = _ai_window_stats()
+            job["ai"] = {**job.get("ai", {}), "windows_total": wt, "windows_done": wd, "windows_failed": wf}
+            save(job)
+
         found, ai = brain.find_clips(context_words, db[s0: s0 + int((b - context_start) / 16000) + 1],
                                      (b - context_start) / 16000, job["title"],
                                      job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append,
                                      progress=lambda f: report_progress(
                                          job, phase="Finding the best moments" + where,
-                                         completed=f, total=1.0, unit="steps", phase_attempt=bi + 1))
+                                         completed=f, total=1.0, unit="steps", phase_attempt=bi + 1),
+                                     checkpoint=win_checkpoint, on_window=_on_window, cancel=lambda: _job_check(job))
         _job_check(job)
         tokens += ai.get("tokens", 0)
         model = ai.get("model") or model
@@ -1508,7 +1676,9 @@ def _process_job(job):
             _reserve_attempt(job, c, _clip_settings(c))
             futures.append((renders.submit(ctx.bind(_tracked), job, make, c, list(words)), c))
         active_note = next((n for n in reversed(notes) if "loudness fallback" in n.lower()), "")
-        job["ai"] = {"model": model, "tokens": tokens, "note": active_note, "log": notes[-5:]}
+        wt, wd, wf = _ai_window_stats()
+        job["ai"] = {"model": model, "tokens": tokens, "note": active_note, "log": notes[-5:],
+                     "windows_total": wt, "windows_done": wd, "windows_failed": wf}
         job["done_blocks"] = bi + 1       # a restart from here on carries on with the next part
         save(job)
     if futures:
@@ -1535,7 +1705,9 @@ def _process_job(job):
         final_note = f"Clips were picked by loudness only — {reason}" if reason else "Clips were picked by loudness only because the AI did not return usable selections."
     else:
         final_note = fallback_note
-    job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:], "note": final_note}
+    wt, wd, wf = _ai_window_stats()
+    job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:], "note": final_note,
+                 "windows_total": wt, "windows_done": wd, "windows_failed": wf}
     stage = "Ready" if outcome == "success" else "Nothing clip-worthy was found" if outcome == "empty" else f"{ready} of {len(clips)} clips ready"
     states.transition_job_status(job, states.JobStatus.DONE)
     _set(job, stage=stage, outcome=outcome, progress=1.0 if outcome == "success" else 0.0, took=round(time.time() - t0))

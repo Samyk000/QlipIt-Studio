@@ -360,6 +360,44 @@ def test_voice_api_endpoints():
         db.engine.dispose()
 
 
+def test_voiceover_auto_fit_to_trimmed_clip():
+    expected = [{"w": "Longer", "s": 0.0, "e": 1.2}, {"w": "narration", "s": 1.2, "e": 3.0},
+                {"w": "trimmed", "s": 3.0, "e": 5.0}]
+    clip = {
+        "start": 10.0,
+        "end": 14.0,
+        "hook": "TRIM FIT",
+        "layout": "crop",
+        "style": "clean",
+        "voiceover": {"enabled": True, "mode": "mute", "voice": "en-US-AndrewNeural", "script": "Longer narration trimmed", "rate": "+0%"}
+    }
+    captured = {}
+
+    def fake_render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, *, vo_tempo=1.0, **_k):
+        captured["vo_tempo"] = vo_tempo
+        (out_dir / f"{name}.mp4").write_bytes(b"mp4")
+        (out_dir / f"{name}.jpg").write_bytes(b"jpg")
+        return {"file": f"{name}.mp4", "cover": f"{name}.jpg"}
+
+    orig_run = media.run
+
+    def mock_run(cmd, **kw):
+        if cmd and cmd[0] == "ffprobe" and "format=duration" in cmd:
+            return "5.00\n"
+        return orig_run(cmd, **kw)
+
+    with tempfile.TemporaryDirectory(prefix="fit-") as folder, \
+            _speech_fixture(expected), \
+            patch.object(media, "probe", return_value={"w": 640, "h": 360, "fps": 30, "audio": True, "duration": 20.0}), \
+            patch.object(media, "run", side_effect=mock_run), \
+            patch.object(render, "_render_in", side_effect=fake_render_in):
+        out_dir = Path(folder) / "out"
+        out_dir.mkdir()
+        res = render.render_clip(Path(folder) / "s.mp4", out_dir, "fit", clip, [], src_w=640, src_h=360)
+        assert 1.2 < captured["vo_tempo"] <= 1.5, captured
+        assert res["voice_asset"]["words"][-1]["e"] < 4.1, res["voice_asset"]["words"]
+
+
 if __name__ == "__main__":
     failed = []
     for name, test in list(globals().items()):
